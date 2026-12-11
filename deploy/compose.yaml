@@ -1,0 +1,100 @@
+# GitHub Actions monitor with Docker Compose. Copy deploy/.env.example to deploy/.env, fill it in and run:
+#
+#   docker compose -f deploy/compose.yaml up -d                     the monitor alone, on 127.0.0.1:8765 of this machine
+#   docker compose -f deploy/compose.yaml --profile proxy up -d     the monitor behind the Caddy reverse proxy (TLS) of deploy/Caddyfile
+#
+# The login of GitHub is a file (a Docker secret), never a variable of the environment: create it with the minimum permissions listed in monitor/docs/DEPLOYMENT.md.
+#   printf '%s' "ghp_..." > deploy/gh_token.txt && sudo chown 10001:10001 deploy/gh_token.txt && chmod 600 deploy/gh_token.txt
+# The monitor runs as the user 10001 and the file is mounted as it is (a bind mount): a file that belongs to you with mode 600 cannot be read in the container and the account stays blind
+# (reason: missing). Give the file to 10001 as above; where you cannot, use mode 644 and keep the folder closed to other users.
+# The secret of the incoming webhook can be a file too (a Docker secret): put it in deploy/webhook_secret.txt (same owner and mode as the file above) and add deploy/compose.webhook.yaml with -f.
+#   docker compose -f deploy/compose.yaml -f deploy/compose.webhook.yaml up -d
+# To replace it later without restarting: `docker compose exec monitor python bin/monitor_cli.py credential replace --account default --new-token-file -` (token on the standard input).
+name: github-actions-monitor
+
+services:
+  monitor:
+    # `latest` follows every release: for a server, pin a version and its digest in deploy/.env (MONITOR_IMAGE=ghcr.io/juanenrac/tools-github-actions-monitor:<version>@sha256:<digest>)
+    image: ${MONITOR_IMAGE:-ghcr.io/juanenrac/tools-github-actions-monitor:latest}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    init: false                       # the image has its own init (tini): it passes SIGHUP and SIGTERM on
+    read_only: true                   # the code is never written; the two volumes and /tmp are the only places that are
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MONITOR_GITHUB_OWNER: ${MONITOR_GITHUB_OWNER:?set MONITOR_GITHUB_OWNER in deploy/.env}      # the user or organisation to watch (more accounts: MONITOR_ACCOUNTS)
+      MONITOR_LANG: ${MONITOR_LANG:-}
+      GH_TOKEN_FILE: /run/secrets/gh_token
+      # behind the proxy (profile "proxy"): the public name and the cookie of an HTTPS session
+      MONITOR_PROXY_PUBLIC_HOST: ${MONITOR_PUBLIC_HOST:-}
+      MONITOR_SECURE_COOKIE: ${MONITOR_SECURE_COOKIE:-}
+      MONITOR_ALLOWED_HOSTS: ${MONITOR_ALLOWED_HOSTS:-}
+      MONITOR_TRUSTED_PROXY: ${MONITOR_TRUSTED_PROXY:-}                # 1 with the profile "proxy": the failed attempts are counted against the client behind Caddy, not against Caddy
+      MONITOR_TRUSTED_PROXIES: ${MONITOR_TRUSTED_PROXIES:-}            # the fixed address of Caddy (MONITOR_PROXY_IP): the only address whose X-Forwarded-For is believed
+      MONITOR_TEAM_MODE: ${MONITOR_TEAM_MODE:-}                        # 1 = users and roles (the first administrator: auth_cli create-admin once, see deploy/.env.example)
+      MONITOR_ADMIN_USER: ${MONITOR_ADMIN_USER:-}                      # optional: the first administrator, created on the first start with the password of the file below
+      MONITOR_ADMIN_PASSWORD_FILE: ${MONITOR_ADMIN_PASSWORD_FILE:-}    # a file (a Docker secret) with its password on the first line
+    secrets:
+      - gh_token
+    volumes:
+      - monitor-config:/config
+      - monitor-data:/data
+      - monitor-backups:/data/backups   # the copies of `monitor_cli.py backup` in a volume of their own: losing the data volume must not lose the copies (monitor/docs/OPS.md)
+    ports:
+      - "127.0.0.1:${MONITOR_PORT:-8765}:8765"                          # only this machine; remove it when the proxy is the only way in
+    healthcheck:
+      test: ["CMD", "python", "-m", "github_actions_monitor.cli.healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  caddy:
+    profiles: ["proxy"]
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d      # pinned by digest, like the base of the image of the monitor
+    restart: unless-stopped
+    depends_on:
+      monitor:
+        condition: service_healthy
+    networks:
+      default:
+        ipv4_address: ${MONITOR_PROXY_IP:-172.29.77.250}      # a fixed address inside MONITOR_SUBNET: the monitor believes X-Forwarded-For from this one address only, not from every container of the network
+    environment:
+      MONITOR_SITE: ${MONITOR_SITE:?set MONITOR_SITE in deploy/.env (see deploy/Caddyfile)}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE              # ports 80 and 443, nothing else
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  gh_token:
+    file: ./gh_token.txt
+
+networks:
+  default:                            # a fixed network, so that the monitor can name the address range of the proxy (MONITOR_TRUSTED_PROXIES); change it if it clashes with yours
+    ipam:
+      config:
+        - subnet: ${MONITOR_SUBNET:-172.29.77.0/24}
+
+volumes:
+  monitor-config:
+  monitor-data:
+  monitor-backups:
+  caddy-data:
+  caddy-config:

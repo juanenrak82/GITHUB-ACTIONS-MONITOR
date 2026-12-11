@@ -1,0 +1,314 @@
+{
+  "repo": "TOOLS-GITHUB-ACTIONS-MONITOR",
+  "ecosystem": "monitor",
+  "svg": "en",
+  "exempt": [
+    "electro-hobby-3d.project.json",
+    "CONTRIBUTING_*.md",
+    "SECURITY_*.md",
+    "SUPPORT_*.md",
+    "PRODUCT.md",
+    "PRODUCT_*.md"
+  ],
+  "cards": [
+    {
+      "name": {
+        "en": "Repository root",
+        "es": "Raíz del repositorio",
+        "de": "Wurzel des Repositorys",
+        "fr": "Racine du dépôt",
+        "it": "Radice del repository",
+        "ja": "リポジトリのルート",
+        "zh": "仓库根目录",
+        "pt": "Raiz do repositório"
+      },
+      "kind": "group",
+      "span": 3,
+      "columns": 3,
+      "rows": [
+        {
+          "name": "monitor/",
+          "desc": {
+            "en": "the program",
+            "es": "el programa",
+            "de": "das Programm",
+            "fr": "le programme",
+            "it": "il programma",
+            "ja": "プログラム本体",
+            "zh": "程序本体",
+            "pt": "o programa"
+          }
+        },
+        {
+          "name": "docs/",
+          "desc": {
+            "en": "architecture, screenshots, roadmap",
+            "es": "arquitectura, capturas, hoja de ruta",
+            "de": "Architektur, Bilder, Fahrplan",
+            "fr": "architecture, captures, feuille de route",
+            "it": "architettura, schermate, roadmap",
+            "ja": "構成図・画面・ロードマップ",
+            "zh": "架构、截图、路线图",
+            "pt": "arquitetura, capturas, roteiro"
+          }
+        },
+        {
+          "name": "tools/",
+          "desc": {
+            "en": "pictures, guides and demo",
+            "es": "dibujos, guías y demo",
+            "de": "Bilder, Anleitungen, Demo",
+            "fr": "images, guides et démo",
+            "it": "immagini, guide e demo",
+            "ja": "図・ガイド・デモ",
+            "zh": "图片、指南与演示",
+            "pt": "imagens, guias e demo"
+          }
+        },
+        {
+          "name": "deploy/",
+          "desc": {
+            "en": "image, compose, systemd",
+            "es": "imagen, compose, systemd",
+            "de": "Image, Compose, systemd",
+            "fr": "image, compose, systemd",
+            "it": "immagine, compose, systemd",
+            "ja": "イメージ、Compose、systemd",
+            "zh": "镜像、Compose、systemd",
+            "pt": "imagem, compose, systemd"
+          }
+        },
+        {
+          "name": "images/",
+          "desc": {
+            "en": "banner and pictures",
+            "es": "banner y dibujos",
+            "de": "Banner und Bilder",
+            "fr": "bannière et images",
+            "it": "banner e immagini",
+            "ja": "バナーと図",
+            "zh": "横幅图和图片",
+            "pt": "banner e imagens"
+          }
+        },
+        {
+          "name": ".github/",
+          "desc": {
+            "en": "CI and issue forms",
+            "es": "CI y formularios",
+            "de": "CI und Formulare",
+            "fr": "CI et formulaires",
+            "it": "CI e moduli",
+            "ja": "CI と Issue フォーム",
+            "zh": "CI 和议题表单",
+            "pt": "CI e formulários"
+          }
+        },
+        {
+          "name": "CHANGELOG.md",
+          "desc": {
+            "en": "changes per version",
+            "es": "cambios por versión",
+            "de": "Änderungen je Version",
+            "fr": "changements par version",
+            "it": "modifiche per versione",
+            "ja": "バージョン別の変更",
+            "zh": "各版本变更",
+            "pt": "mudanças por versão"
+          }
+        },
+        {
+          "name": "LICENSE  NOTICE  AUTHORS",
+          "desc": {
+            "en": "licences and author",
+            "es": "licencias y autoría",
+            "de": "Lizenzen und Urheber",
+            "fr": "licences et auteur",
+            "it": "licenze e autore",
+            "ja": "ライセンスと作者",
+            "zh": "许可证和作者",
+            "pt": "licenças e autoria"
+          },
+          "tree_name": "LICENSE NOTICE AUTHORS"
+        },
+        {
+          "name": "CONTRIBUTING.md  SECURITY.md",
+          "desc": {
+            "en": "how to help, report",
+            "es": "cómo ayudar, informar",
+            "de": "mithelfen, melden",
+            "fr": "aider, signaler",
+            "it": "contribuire, segnalare",
+            "ja": "参加方法、報告",
+            "zh": "参与方式、报告",
+            "pt": "ajudar, comunicar"
+          },
+          "tree_name": "CONTRIBUTING.md SECURITY.md"
+        },
+        {
+          "name": "SUPPORT.md  CODE_OF_CONDUCT.md",
+          "desc": {
+            "en": "support and conduct",
+            "es": "soporte y conducta",
+            "de": "Support und Verhalten",
+            "fr": "aide et conduite",
+            "it": "supporto e condotta",
+            "ja": "サポートと行動規範",
+            "zh": "支持和行为准则",
+            "pt": "suporte e conduta"
+          },
+          "tree_name": "SUPPORT.md CODE_OF_CONDUCT.md"
+        }
+      ]
+    },
+    {
+      "name": "monitor/",
+      "sub": {
+        "en": "the program",
+        "es": "el programa",
+        "de": "das Programm",
+        "fr": "le programme",
+        "it": "il programma",
+        "ja": "プログラム",
+        "zh": "程序",
+        "pt": "o programa"
+      },
+      "span": 3,
+      "columns": 2,
+      "accent": "a",
+      "rows": [
+        {
+          "name": "MONITOR_GITHUB_ACTIONS.*",
+          "desc": {
+            "en": "the launchers (double click)",
+            "es": "los lanzadores (doble clic)",
+            "de": "die Starter (Doppelklick)",
+            "fr": "les lanceurs (double clic)",
+            "it": "i lanciatori (doppio clic)",
+            "ja": "起動スクリプト(ダブルクリック)",
+            "zh": "启动脚本(双击)",
+            "pt": "os lançadores (duplo clique)"
+          }
+        },
+        {
+          "name": "MONITOR_LITE_GITHUB_ACTIONS.*",
+          "tree_name": "MONITOR_LITE_GITHUB_ACTIONS.*",
+          "desc": {
+            "en": "the lite edition (no sentinel)",
+            "es": "la edición lite (sin centinela)",
+            "de": "die Lite-Ausgabe",
+            "fr": "l'édition lite",
+            "it": "l'edizione lite",
+            "ja": "lite 版(センチネルなし)",
+            "zh": "lite 版(无哨兵)",
+            "pt": "a edição lite"
+          }
+        },
+        {
+          "name": "BATCH_GITHUB_ACTIONS.*",
+          "desc": {
+            "en": "the batch tools menu",
+            "es": "el menú de compilaciones por lotes",
+            "de": "das Menü der Build-Stapel",
+            "fr": "le menu des builds par lots",
+            "it": "il menu delle build a lotti",
+            "ja": "バッチビルドのメニュー",
+            "zh": "批量构建菜单",
+            "pt": "o menu das compilações por lotes"
+          }
+        },
+        {
+          "name": "src/",
+          "desc": {
+            "en": "the importable package",
+            "es": "el paquete importable",
+            "de": "das importierbare Paket",
+            "fr": "le paquet importable",
+            "it": "il pacchetto importabile",
+            "ja": "インポート可能なパッケージ",
+            "zh": "可导入的包",
+            "pt": "o pacote importável"
+          }
+        },
+        {
+          "name": "assets/",
+          "desc": {
+            "en": "examples, the page, languages",
+            "es": "ejemplos, la página, idiomas",
+            "de": "Beispiele, Seite, Sprachen",
+            "fr": "exemples, page, langues",
+            "it": "esempi, pagina, lingue",
+            "ja": "例・ページ・言語",
+            "zh": "示例、网页、语言",
+            "pt": "exemplos, a página, idiomas"
+          }
+        },
+        {
+          "name": "bin/",
+          "desc": {
+            "en": "the short commands (read_report, monitor_cli ...)",
+            "es": "los comandos cortos (read_report, monitor_cli ...)",
+            "de": "die kurzen Befehle (read_report, monitor_cli ...)",
+            "fr": "les commandes courtes (read_report, monitor_cli ...)",
+            "it": "i comandi brevi (read_report, monitor_cli ...)",
+            "ja": "短いコマンド(read_report、monitor_cli など)",
+            "zh": "简短命令(read_report、monitor_cli 等)",
+            "pt": "os comandos curtos (read_report, monitor_cli ...)"
+          }
+        },
+        {
+          "name": "tests/",
+          "desc": {
+            "en": "offline tests",
+            "es": "tests sin red",
+            "de": "Offline-Tests",
+            "fr": "tests hors ligne",
+            "it": "test offline",
+            "ja": "オフラインテスト",
+            "zh": "离线测试",
+            "pt": "testes sem rede"
+          }
+        },
+        {
+          "name": "docs/",
+          "desc": {
+            "en": "guides, quickstarts, schemas, Grafana",
+            "es": "guías, inicios rápidos, esquemas, Grafana",
+            "de": "Anleitungen, Schnellstarts, Schemas",
+            "fr": "guides, démarrages rapides, schémas, Grafana",
+            "it": "guide, avvii rapidi, schemi, Grafana",
+            "ja": "ガイド、クイックスタート、スキーマ",
+            "zh": "指南、快速入门、模式、Grafana",
+            "pt": "guias, inícios rápidos, esquemas, Grafana"
+          }
+        },
+        {
+          "name": "skills/",
+          "desc": {
+            "en": "the two skills for AIs",
+            "es": "las dos skills para IAs",
+            "de": "die zwei Skills für KIs",
+            "fr": "les deux skills pour les IA",
+            "it": "le due skill per le IA",
+            "ja": "AI 向けの2つのスキル",
+            "zh": "面向 AI 的两份技能包",
+            "pt": "as duas skills para IAs"
+          }
+        },
+        {
+          "name": "tools/",
+          "desc": {
+            "en": "release and migration scripts",
+            "es": "scripts de versión y migración",
+            "de": "Release- und Migrationsskripte",
+            "fr": "scripts de version et de migration",
+            "it": "script di rilascio e migrazione",
+            "ja": "リリースと移行のスクリプト",
+            "zh": "发布与迁移脚本",
+            "pt": "scripts de versão e migração"
+          }
+        }
+      ]
+    }
+  ]
+}

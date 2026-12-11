@@ -1,0 +1,2068 @@
+{
+  "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+  "_license": "GPL-3.0-or-later - see LICENSE",
+  "_note": "Template: the monitor copies it to actions_monitor.json on the first start. github_owner empty = the account of `gh`; language empty = the language of your system (en es de fr it ja zh pt); the ecosystems and targets files are the neutral examples: copy and edit them.",
+  "github_owner": "",
+  "language": "",
+  "ecosystems_file": "ecosystems.example.json",
+  "targets_file": "targets.example.json",
+  "repos": "all",
+  "ecosystems": "all",
+  "exclude": [],
+  "mode": "full",
+  "refresh_seconds": 120,
+  "cold_refresh_seconds": 1200,
+  "issues_refresh_seconds": 180,
+  "discover_refresh_seconds": 3600,
+  "discover_limit": 1000,
+  "show_unclassified": true,
+  "stuck_minutes": 120,
+  "ci": {
+    "streak_by_commit": true,
+    "red_events": ["push", "schedule", "workflow_dispatch", "merge_group", "workflow_run", "repository_dispatch"],
+    "count_fork_runs": false,
+    "automation_counts": false,
+    "inactive_days": 90,
+    "dormant_repos": true,
+    "red_ages": true,
+    "red_age_days": 30,
+    "stale_result_hours": 0,
+    "disabled_apart": true,
+    "dependabot_alerts": true,
+    "copilot_alerts": false,
+    "forks_need_own_ci": true,
+    "fork_own_ci_days": 90,
+    "extra_branches": [],
+    "branches_by_repo": [],
+    "stuck": {
+      "congestion_repos": 5,
+      "congestion_max_minutes": 120,
+      "side_run_issues": true,
+      "side_run_window_minutes": 120,
+      "learned": false,
+      "percentile": 95,
+      "margin": 2,
+      "min_samples": 3,
+      "min_minutes": 30,
+      "max_minutes": 720,
+      "queue_minutes": 0,
+      "awaiting_stuck": true,
+      "ghost_enabled": true,
+      "ghost_days": 7,
+      "no_runner_check": false,
+      "congestion_repos": 5,
+      "congestion_max_minutes": 120,
+      "side_run_issues": true,
+      "side_run_window_minutes": 120,
+      "workflow_minutes": [],
+      "runner_minutes": []
+    },
+    "rerun_timing": false,
+    "reusable_out_of_rankings": false,
+    "orphan_workflows": false,
+    "failed_jobs": {
+      "enabled": false,
+      "group_by": "auto",
+      "max_per_cycle": 4
+    },
+    "group": {
+      "min": 2,
+      "reusable": false
+    }
+  },
+  "watchdog_minutes": 10,
+  "watchdog_max_abandoned": 8,
+  "runs_per_repo": 20,
+  "cold_runs_per_repo": 10,
+  "hot_hours": 3,
+  "max_workers": 8,
+  "min_rate_remaining": 1500,
+  "sentinel": {
+    "enabled": true,
+    "refresh_seconds": 900,
+    "alerts_hot_seconds": 900,
+    "alerts_cold_seconds": 3600,
+    "hygiene_seconds": 21600,
+    "hygiene_flawed_seconds": 1800,
+    "recheck_on_change": true,
+    "recheck_min_seconds": 120,
+    "max_calls_per_tick": 70,
+    "budget_per_hour": 600,
+    "workers": 8,
+    "deadline_s": 30,
+    "hot_hours": 3,
+    "min_rate_remaining": 800,
+    "candidate_days": 2,
+    "candidate_min_entries": 5,
+    "skip_candidate_prefixes": [],
+    "stale_pr_days": 7,
+    "schedule_countdown_after_days": 45,
+    "trend_green_pct": 90,
+    "trend_health": 70,
+    "trend_quota_pct": 80,
+    "trend_workflow_marks": false,
+    "trend_workflow_marks_per_tick": 4,
+    "trend_workflow_marks_hours": 24,
+    "trend_workflow_marks_days": 14,
+    "dependency_bots": ["dependabot", "renovate"],
+    "bots_apart": false,
+    "required_files": [
+      ["README.md"],
+      ["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-APACHE", "LICENSE-MIT", "COPYING"],
+      ["CHANGELOG.md"],
+      ["SECURITY.md"]
+    ],
+    "hygiene": {
+      "ruleset_mode": "effective",
+      "ruleset_names": ["protect-main"],
+      "skip": [],
+      "community_fallback": false
+    },
+    "pending_sign_hours": 24,
+    "notify_command": [],
+    "minutes_budget": {},
+    "minutes_budget_period": "7d",
+    "ci_red_file": "",
+    "ci_red_audit_copy": false,
+    "require_verified_signature": true,
+    "signature_pubkeys": {},
+    "a2_full_sample_unknown": true,
+    "a2_resolve_max_calls_per_tick": 4,
+    "a2_resolve_ttl_seconds": 3600,
+    "a2_resolve_batch_min": 2,
+    "a2_resolve_batch_pages": 1,
+    "surface": {
+      "enabled": true,
+      "refresh_seconds": 86400,
+      "local_seconds": 3600,
+      "max_repos_per_tick": 6,
+      "min_rate_factor": 2.0,
+      "budget_share": 0.5,
+      "checks": {
+        "workflows_disabled": {
+          "enabled": true
+        },
+        "dead_schedule": {
+          "enabled": true,
+          "days": 14
+        },
+        "unpinned_uses": {
+          "enabled": true
+        },
+        "broad_permissions": {
+          "enabled": true
+        },
+        "pr_target": {
+          "enabled": true
+        },
+        "stuck_concurrency": {
+          "enabled": true,
+          "minutes": 60
+        },
+        "matrix_os": {
+          "enabled": true,
+          "max_per_tick": 4
+        },
+        "artifacts": {
+          "enabled": true,
+          "max_mb": 500,
+          "retention_days": 30
+        },
+        "required_checks": {
+          "enabled": true
+        },
+        "commit_state": {
+          "enabled": false,
+          "include_other_apps": true,
+          "include_statuses": false,
+          "include_pr_heads": false,
+          "pr_heads_max": 5
+        },
+        "release_assets": {
+          "enabled": true,
+          "recent_days": 30,
+          "required": {
+            "default": ["sha256", "sig"],
+            "apk-build.yml": ["sha256"]
+          },
+          "require_sha256": true,
+          "require_signature": true,
+          "allow_empty": false
+        },
+        "tag_vs_version": {
+          "enabled": true,
+          "prefixes": [],
+          "prerelease_ok": false
+        },
+        "packages": {
+          "enabled": true
+        },
+        "drafts": {
+          "enabled": true,
+          "days": 14
+        },
+        "security_aged": {
+          "enabled": true,
+          "days": 30
+        },
+        "coverage": {
+          "enabled": true
+        },
+        "secret_resolved": {
+          "enabled": true
+        },
+        "dependabot_priority": {
+          "enabled": true
+        },
+        "issue_close": {
+          "enabled": true
+        },
+        "milestones": {
+          "enabled": true
+        },
+        "pr_human": {
+          "enabled": true,
+          "days": 7
+        },
+        "pr_workflow_touch": {
+          "enabled": true
+        },
+        "merge_queue": {
+          "enabled": true
+        },
+        "maturity": {
+          "enabled": true
+        },
+        "parity": {
+          "enabled": true
+        },
+        "attestation": {
+          "enabled": true,
+          "max_per_tick": 3
+        }
+      }
+    },
+    "readiness": {
+      "enabled": true,
+      "min_coverage": 0.5,
+      "warn_below": 70,
+      "health": {
+        "weights": {
+          "red": 15,
+          "stuck": 10,
+          "secret": 25,
+          "high_alert": 8,
+          "alert": 2,
+          "stale_pr": 2,
+          "unsigned": 3,
+          "hygiene": 1
+        }
+      },
+      "pins": {
+        "refresh_seconds": 600,
+        "max_depth": 5,
+        "sources": []
+      }
+    },
+    "audit_files": {
+      "reconciliation": "RECONCILIATION_TOTAL_*.txt",
+      "rounds": "ROUNDS_MAP_2*.txt",
+      "rounds_extra": "ROUNDS_MAP_EXTRA_*.txt"
+    }
+  },
+  "sentinels": {
+    "security": {
+      "enabled": false,
+      "refresh_seconds": 1800,
+      "deadline_s": 30,
+      "max_repos_per_tick": 5,
+      "open_alert_recheck_seconds": 3600,
+      "open_alert_calls_per_hour": 30,
+      "min_rate_remaining": 1500,
+      "plan_na": true,
+      "repos": "all",
+      "signals": {
+        "dependabot": {
+          "enabled": true,
+          "min_severity": "high"
+        },
+        "code_scanning": {
+          "by_tool": false,
+          "enabled": true,
+          "min_severity": "high"
+        },
+        "secret": {
+          "enabled": true
+        },
+        "branch": {
+          "enabled": true,
+          "require": []
+        },
+        "workflow": {
+          "enabled": true
+        },
+        "codeowners": {
+          "enabled": false
+        },
+        "runs_deleted": {
+          "enabled": false,
+          "check_window_days": 14,
+          "max_checks": 50
+        }
+      },
+      "penalty": {
+        "critical": 25,
+        "high": 10,
+        "medium": 3,
+        "low": 1,
+        "branch": 5,
+        "workflow": 3,
+        "codeowners": 1,
+        "runs_deleted": 10
+      }
+    },
+    "collab": {
+      "enabled": false,
+      "refresh_seconds": 600,
+      "deadline_s": 30,
+      "max_repos_per_tick": 10,
+      "min_rate_remaining": 1000,
+      "repos": "all",
+      "rules": {
+        "issue_stale_days": 14,
+        "issue_critical_labels": ["security", "critical"],
+        "pr_review_pending_days": 3,
+        "pr_draft_max_days": 30,
+        "pr_conflict_days": 7,
+        "watch_external_comments": false,
+        "external_days": 1,
+        "team_members": [],
+        "ignore_labels": ["monitor:ignore"]
+      },
+      "search_api": false
+    },
+    "delivery": {
+      "changelog_paths": ["CHANGELOG.md"],
+      "enabled": false,
+      "expected_assets": [],
+      "max_calls_per_tick": 60,
+      "deadline_s": 30,
+      "max_repos_per_tick": 10,
+      "min_rate_remaining": 1000,
+      "refresh_seconds": 3600,
+      "repos": "all",
+      "signals": {
+        "assets_missing": {
+          "enabled": true,
+          "level": "warning"
+        },
+        "ecosystem_drift": {
+          "enabled": true,
+          "level": "info"
+        },
+        "release_without_notes": {
+          "enabled": true,
+          "level": "info"
+        },
+        "tag_without_release": {
+          "enabled": true,
+          "level": "warning"
+        },
+        "unreleased_pending": {
+          "enabled": true,
+          "level": "info"
+        },
+        "version_mismatch": {
+          "enabled": true,
+          "level": "warning"
+        }
+      },
+      "unreleased_days": 14,
+      "unreleased_min_entries": 1,
+      "version_files": []
+    },
+    "supply": {
+      "enabled": false,
+      "incremental": false,
+      "ignore": [],
+      "ignore_uses": [],
+      "max_calls_per_tick": 60,
+      "max_files_per_repo": 40,
+      "deadline_s": 30,
+      "max_repos_per_tick": 10,
+      "min_rate_remaining": 1000,
+      "refresh_seconds": 3600,
+      "repos": "all",
+      "signals": {
+        "mutable_ref": {
+          "enabled": true,
+          "level": "warning"
+        },
+        "permissions_missing": {
+          "enabled": true,
+          "level": "warning"
+        },
+        "permissions_wide": {
+          "enabled": true,
+          "level": "warning"
+        },
+        "pr_target_checkout": {
+          "enabled": true,
+          "level": "error"
+        },
+        "unpinned": {
+          "enabled": true,
+          "level": "warning"
+        }
+      }
+    }
+  },
+  "alerts": {
+    "mute_hours": 24,
+    "digest": {
+      "minutes": 0,
+      "threshold": 10
+    },
+    "group": {
+      "by_commit": false,
+      "min": 3
+    },
+    "service": {
+      "enabled": false,
+      "failures": 3,
+      "rate_percent": 0,
+      "workflows": []
+    },
+    "silences": [],
+    "silences_expire_days": 0
+  },
+  "ai": {
+    "provider": "none",
+    "model": "",
+    "daily_limit": 30,
+    "max_input_chars": 5000,
+    "max_output_chars": 1500,
+    "timeout_seconds": 90,
+    "events": ["build", "codeql", "report"],
+    "allowed_repos": [],
+    "answer_language": "",
+    "report_summary": {
+      "enabled": false
+    },
+    "catalog": {
+      "enabled": false,
+      "ttl_minutes": 360,
+      "max_requests_per_day": 20,
+      "fit_context": false
+    },
+    "actions": {
+      "enabled": false,
+      "execute": false,
+      "require_approval": true,
+      "allowed": ["rerun_failed", "close_issue"],
+      "max_per_hour": 5,
+      "ttl_seconds": 600,
+      "second_person": "other_user",
+      "second_wait_seconds": 60
+    },
+    "assistant": {
+      "max_context": 6000,
+      "max_tool_calls": 4,
+      "tools": ["status", "alerts", "runs", "score"],
+      "enabled": false
+    },
+    "prompt_log": {
+      "keep": 200,
+      "enabled": false
+    },
+    "tasks": {
+      "alert": {
+        "timeout_seconds": 0,
+        "max_input_chars": 0,
+        "max_output_chars": 0,
+        "model": "",
+        "provider": ""
+      },
+      "build": {
+        "timeout_seconds": 0,
+        "max_input_chars": 0,
+        "max_output_chars": 0,
+        "model": "",
+        "provider": ""
+      },
+      "codeql": {
+        "timeout_seconds": 0,
+        "max_input_chars": 0,
+        "max_output_chars": 0,
+        "model": "",
+        "provider": ""
+      },
+      "diagnose": {
+        "timeout_seconds": 0,
+        "max_input_chars": 0,
+        "max_output_chars": 0,
+        "model": "",
+        "provider": ""
+      },
+      "report": {
+        "timeout_seconds": 0,
+        "max_input_chars": 0,
+        "max_output_chars": 0,
+        "model": "",
+        "provider": ""
+      }
+    },
+    "airgap_hosts": [],
+    "airgapped": false,
+    "allow_private_targets": false,
+    "api_key_env": "",
+    "base_url": "",
+    "cost_limit_daily": 0.0,
+    "fallback": "",
+    "fallback_after_seconds": 0,
+    "fallback_cloud_allowed": [],
+    "fallback_max_attempts": 3,
+    "model_cost_limit_daily": 0.0,
+    "model_daily_limit": 0,
+    "ollama_url": "http://127.0.0.1:11434",
+    "redact": {
+      "extra_patterns": [],
+      "extra_terms": []
+    },
+    "similar": {
+      "enabled": false,
+      "max": 5
+    },
+    "skill": true,
+    "answer_first": false,
+    "skill_max_chars": 3000,
+    "untrusted_text_max": 2000
+  },
+  "webhook": {
+    "enabled": false,
+    "secret_env": "MONITOR_WEBHOOK_SECRET",
+    "record_events": true,
+    "live_events_keep": 100,
+    "replay_seconds": 3600,
+    "max_per_minute": 30,
+    "max_bad_per_minute": 120,
+    "max_verified_per_minute": 120,
+    "persist_deliveries": true,
+    "reject_stale": true,
+    "clock_skew_s": 300,
+    "max_body_kb": 1024,
+    "queue_max": 500,
+    "stale_after_h": 6,
+    "transport": "http",
+    "ws_targets": [],
+    "ws_max_targets": 10,
+    "ws_cleanup": false,
+    "redeliver": {
+      "enabled": false,
+      "hooks": [],
+      "max_per_run": 20,
+      "max_age_hours": 24,
+      "interval_minutes": 60
+    }
+  },
+  "events_feed": {
+    "enabled": false,
+    "interval_seconds": 60,
+    "owner_kind": "auto",
+    "max_per_tick": 20
+  },
+  "github_status": {
+    "enabled": false,
+    "interval_seconds": 300,
+    "mark_reds": true,
+    "quiet_notices": false
+  },
+  "heartbeat": {
+    "enabled": false,
+    "url_env": "MONITOR_HEARTBEAT_URL",
+    "interval_seconds": 300,
+    "send_state": true,
+    "fail_suffix": ""
+  },
+  "kiosk": {
+    "enabled": false,
+    "font_scale_percent": 150,
+    "high_contrast": false,
+    "rotate_views": false,
+    "rotate_seconds": 30,
+    "safe_margin_percent": 0,
+    "scale_with_window": false
+  },
+  "expected_red": {
+    "enabled": false,
+    "max_days": 30
+  },
+  "audit_feed": {
+    "clone_alert": {
+      "enabled": false,
+      "threshold": 5,
+      "window_hours": 24,
+      "bot_patterns": [
+        "-bot",
+        "_bot",
+        "deploy",
+        "guardian"
+      ],
+      "check_minutes": 30
+    }
+  },
+  "pwa": {
+    "enabled": false,
+    "refresh_on_return": true
+  },
+  "pairing": {
+    "enabled": false,
+    "code_minutes": 5,
+    "max_devices": 10,
+    "device_days": 90,
+    "allow_actions": false
+  },
+  "cli": {
+    "prefer_v1": true,
+    "default_format": "text",
+    "status_codes": "classic",
+    "watch": {
+      "min_interval_seconds": 2,
+      "default_interval_seconds": 5,
+      "branch_timeout_seconds": 900
+    }
+  },
+  "chatops": {
+    "enabled": false,
+    "slack": {
+      "enabled": false,
+      "signing_secret_env": "MONITOR_SLACK_SIGNING_SECRET"
+    },
+    "discord": {
+      "enabled": false,
+      "public_key_env": "MONITOR_DISCORD_PUBLIC_KEY"
+    },
+    "allowed_teams": [],
+    "allowed_channels": [],
+    "allowed_users": [],
+    "allowed_words": ["help", "status", "alerts", "red", "queue", "score"],
+    "show_repo_names": "public",
+    "links": true,
+    "max_rows": 8,
+    "max_age_seconds": 300,
+    "rate_per_user_per_minute": 6,
+    "rate_per_channel_per_minute": 20,
+    "rate_per_minute": 60
+  },
+  "report_history_days": 30,
+  "profiles_file": "profiles.example.json",
+  "tools_dir": "",
+  "outputs": {
+    "prometheus": {
+      "enabled": false,
+      "per_repo": true,
+      "histograms": false,
+      "per_runner": false,
+      "histogram_max_series": 200
+    },
+    "json": {
+      "enabled": false
+    },
+    "dashboard": {
+      "enabled": false
+    }
+  },
+  "cache": {
+    "etag": {
+      "enabled": true,
+      "ttl_hours": 24,
+      "skip_stateful": true,
+      "revalidate_active": true,
+      "save_every_s": 120,
+      "max_mb": 40
+    },
+    "negative_ttl_s": 300,
+    "heavy_fresh_s": 5,
+    "stale_serve_h": 1
+  },
+  "analytics": {
+    "enabled": true,
+    "keep_days": 30,
+    "min_samples": 5,
+    "max_samples": 200,
+    "slow_factor": 1.5, "slow_min_seconds": 120, "slow_min_days": 5,
+    "jobs_per_cycle": 3,
+    "jobs_budget_s": 90,
+    "steps": true,
+    "flaky": true,
+    "query_timeout_s": 120
+  },
+  "productivity": {
+    "enabled": false,
+    "window_days": 7,
+    "watch_times_per_week": 0,
+    "watch_minutes_before": 0,
+    "watch_minutes_after": -1,
+    "triage_minutes_before": 0,
+    "triage_minutes_after": -1,
+    "saving_percent": 90,
+    "team_hours_per_week": 0
+  },
+  "lint": {
+    "strict_config": {
+      "enabled": false
+    },
+    "actions_table": {
+      "enabled": false
+    },
+    "local_actions": {
+      "enabled": false
+    },
+    "simulate": {
+      "enabled": false
+    },
+    "evaluate": {
+      "enabled": false
+    },
+    "scripts": {
+      "enabled": false
+    },
+    "enabled": true,
+    "refresh_seconds": 3600,
+    "in_report": true,
+    "source": "clone",
+    "anonymous_public": false,
+    "policy": {
+      "enabled": false
+    },
+    "actions": {
+      "allowed": [],
+      "forbidden": []
+    },
+    "exposure": {
+      "enabled": false
+    },
+    "branches": {
+      "enabled": false,
+      "max": 5
+    },
+    "api": {
+      "refresh_seconds": 21600,
+      "max_calls_per_tick": 20,
+      "max_files_per_repo": 40
+    },
+    "sparse": {
+      "refresh_seconds": 21600,
+      "max_repos_per_tick": 2
+    },
+    "allowed_registries": [],
+    "moving_tags": [],
+    "tag_required": [],
+    "allowed_binaries": [],
+    "compromised_actions": [],
+    "online": {
+      "max_calls": 40,
+      "cooldown_days": 14
+    },
+    "ledger_file": "",
+    "lock_max_age_days": 90,
+    "immutable_release_ok": false,
+    "phone_home_allowed": [],
+    "phone_home_actions": [],
+    "phone_home_mirrors": [],
+    "cloud_trust_owners": [],
+    "own_owners": [],
+    "unpinned_own": "same",
+    "rules": {
+      "unpinned_uses": {
+        "enabled": true,
+        "severity": "warn"
+      },
+      "permissions": {
+        "enabled": true,
+        "severity": "warn"
+      },
+      "secrets_in_clear": {
+        "enabled": true,
+        "severity": "bad"
+      },
+      "injection": {
+        "enabled": true,
+        "severity": "warn"
+      },
+      "pr_target": {
+        "enabled": true,
+        "severity": "bad"
+      },
+      "no_timeout": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secrets_inherit": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "own_action_main": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "permissions_top": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "container_input_name": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "hidden_unicode": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "self_hosted_fork": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "cache_poisoning": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "fork_artifact": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unsafe_pr_checkout": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "bot_condition": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "input_injection": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "env_file_write": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "agent_surface": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "checkout_credentials": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "static_cloud_key": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "github_app_scope": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secret_in_command": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secret_build_arg": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "context_dump": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "debug_access": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "publish_job": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "pipe_to_shell": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unpinned_image": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unlocked_install": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "masked_failure": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "write_unused": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "static_publish_credential": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unmasked_secret": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "obfuscated_code": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "with_injection": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "privilege_escalation": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "secret_egress": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "fork_code_with_secrets": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "moving_pr_ref": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "no_concurrency": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "deprecated_runner_syntax": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "adhoc_install": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "tainted_output": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "build_of_fork_code": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "mutable_remote_code": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unsigned_release": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "app_key_in_pr": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "sha_without_version": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "broad_trigger": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "unknown_needs": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_step_ref": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "duplicate_step_id": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_cron": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "outdated_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "typosquat_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "forbidden_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "cache_write_privileged": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unnamed_definition": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "dynamic_vars": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "escalation_pair": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "dependabot_exec": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "repo_jacking": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "ref_version_mismatch": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "impostor_commit": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "no_actions_updates": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "unknown_key": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_matrix": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "invalid_glob": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "action_metadata": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "context_unavailable": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_function": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unreachable_job": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "attack_path": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "reusable_call": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "undeclared_reference": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "unknown_with": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "actionlint": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "zizmor": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "shellcheck": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "custom": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_index_digest": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_stale_digest": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "archived_action": {
+        "enabled": false
+      },
+      "false_green": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "artifact_retention": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_registry": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "workflow_owners": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "bot_automerge": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "moving_tag": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "tag_pin": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "package_registry": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "package_lifecycle": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "package_cooldown": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "lockfile_integrity": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "versioned_binary": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "sts_policy": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "self_repository": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "dependabot_cooldown": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "evil_merge": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "compromised_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "advisory_action": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "composite_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "fresh_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "missing_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "image_index_digest": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "image_stale_digest": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "executed_sha": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "mutable_ref_moved": {
+        "enabled": false,
+        "severity": "bad"
+      },
+      "unresolved_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_exchange": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_identity": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_subject": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "oidc_untrusted_action": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "phone_home_action": {
+        "enabled": false,
+        "severity": "info"
+      },
+      "workflow_lockfile": {
+        "enabled": false,
+        "severity": "warn"
+      },
+      "archived_action": {
+        "enabled": false
+      }
+    },
+    "maintenance": {
+      "inactive": false,
+      "inactive_years": 2,
+      "refresh_seconds": 604800,
+      "max_calls_per_tick": 10
+    },
+    "ignore": []
+  },
+  "notify": {
+    "enabled": false,
+    "events": ["red_new", "stuck_new", "pending_sign", "offline", "credential_blind"],
+    "max_per_hour": 20,
+    "dedupe_ledger": false,
+    "dedupe_hours": 24,
+    "max_event_age_hours": 0,
+    "channels": {
+      "telegram": {
+        "enabled": false,
+        "token_env": "",
+        "chat_id": ""
+      },
+      "discord": {
+        "enabled": false,
+        "url_env": ""
+      },
+      "slack": {
+        "enabled": false,
+        "url_env": ""
+      },
+      "matrix": {
+        "enabled": false,
+        "homeserver": "",
+        "room": "",
+        "token_env": ""
+      },
+      "mqtt": {
+        "enabled": false,
+        "host": "127.0.0.1",
+        "port": 1883,
+        "topic": "ghamon/events"
+      },
+      "http_local": {
+        "enabled": false,
+        "url": ""
+      },
+      "apprise": {
+        "enabled": false,
+        "urls_env": ""
+      },
+      "ntfy": {
+        "enabled": false,
+        "server": "https://ntfy.sh"
+      },
+      "teams": {
+        "enabled": false
+      },
+      "email": {
+        "enabled": false,
+        "host": "127.0.0.1",
+        "port": 25,
+        "sender": "monitor@localhost"
+      }
+    },
+    "users": {
+      "enabled": false,
+      "max_per_hour": 10
+    },
+    "report_schedule": {
+      "max_items": 50
+    },
+    "digest": {
+      "max_items": 50
+    },
+    "allow_private_targets": false
+  },
+  "display": {
+    "timezone": "local",
+    "blink_red_tiles": true,
+    "live_throttle_s": 30,
+    "whats_new": true,
+    "density": "normal",
+    "reduce_motion": "auto",
+    "palette": "default"
+  },
+  "sound": {
+    "enabled": true,
+    "on_new_red": true,
+    "on_connection_lost": true,
+    "cooldown_seconds": 30,
+    "volume": 40,
+    "server_beep": false,
+    "on_info": true,
+    "on_lesson": true,
+    "on_live_recovered": true,
+    "on_report": true,
+    "on_resolved": true,
+    "on_score_drop": true,
+    "on_sentinel": true,
+    "on_stuck": true,
+    "on_warning": true,
+    "quiet_enabled": false,
+    "quiet_from_hour": 22,
+    "quiet_to_hour": 7,
+    "theme": "classic",
+    "voices": "",
+    "ambient": false,
+    "ambient_volume": 10,
+    "tick": false,
+    "tick_seconds": 1
+  },
+  "mcp": {
+    "prompts": true,
+    "write_tools": false
+  },
+  "siem": {
+    "queue_max": 500,
+    "sinks": []
+  },
+  "mcp": {
+    "prompts": true,
+    "write_tools": false
+  },
+  "siem": {
+    "queue_max": 500,
+    "sinks": []
+  },
+  "selfwatch": {
+    "enabled": true,
+    "rss_warn_mb": 1024,
+    "threads_warn": 400,
+    "interval_seconds": 60,
+    "repeated_failure_after": 100,
+    "swallowed_warns": false
+  },
+  "updates": {
+    "check": true,
+    "systemd_helper": false,
+    "notify_window": true
+  },
+  "airgapped": false,
+  "open_browser": true,
+  "config_check": {
+    "strict": false
+  },
+  "startup": {
+    "resume_max_age_hours": 12
+  },
+  "modes": {
+    "idle_minutes": 0,
+    "start": "normal",
+    "default_minutes": 60,
+    "fast": {
+      "refresh_seconds": 30,
+      "cold_refresh_seconds": 300,
+      "runs_per_repo": 30,
+      "hot_hours": 6
+    },
+    "turbo": {
+      "refresh_seconds": 15,
+      "cold_refresh_seconds": 90,
+      "runs_per_repo": 50,
+      "hot_hours": 12
+    },
+    "auto_low": true,
+    "auto_low_enter": 1000,
+    "auto_low_exit": 2500,
+    "low": {
+      "cold_refresh_seconds": 1800,
+      "hot_hours": 2,
+      "refresh_seconds": 240,
+      "runs_per_repo": 10
+    }
+  },
+  "account": {
+    "plan": "unknown"
+  },
+  "quota": {
+    "billing_api": false,
+    "chip": true,
+    "warn_percent": 75,
+    "alert_percent": 90,
+    "default_runner": "linux",
+    "failover": false,
+    "failover_max_age_minutes": 60
+  },
+  "session_guard": true,
+  "discovery": {
+    "events": true,
+    "suggest_groups": true,
+    "auto_frequency": false,
+    "hide": [],
+    "skip_archived": true,
+    "fork_policy": "show",
+    "fork_ci_days": 90,
+    "fork_checks_per_pass": 30,
+    "min_keep_pct": 50
+  },
+  "auth": {
+    "enabled": false,
+    "session_hours": 12,
+    "max_failed_logins": 5,
+    "lockout_minutes": 15,
+    "min_length": 10,
+    "allow_bearer": false,
+    "audit": true,
+    "stream_revalidate_min": 10,
+    "hide_private_from_viewers": false
+  },
+  "listen": {
+    "noindex": true,
+    "network": false,
+    "host": "127.0.0.1",
+    "token_env": "MONITOR_ACCESS_TOKEN",
+    "allowed_hosts": [],
+    "allowed_networks": [],
+    "tls_cert_file": "",
+    "tls_key_file": "",
+    "secure_cookie": false,
+    "max_failed_attempts": 10,
+    "query_access": false,
+    "script_policy": false,
+    "local_port": 0,
+    "proxy_public_host": "",
+    "trusted_proxies": [],
+    "trusted_proxy": false,
+    "visitor_connections": 64
+  },
+  "github_token": {
+    "enabled": false,
+    "store": "auto"
+  },
+  "github_actions": {
+    "enabled": false,
+    "allowed": ["rerun_failed", "cancel"],
+    "merge_method": "squash",
+    "require_reason": true,
+    "operator": "",
+    "comment_on_target": false,
+    "preflight": true,
+    "writer_lock": true
+  },
+  "act": {
+    "enabled": false,
+    "allowed": [],
+    "timeout_seconds": 900,
+    "allow_symlinks": false
+  },
+  "dispatch": {
+    "required_ci": ["ci.yml"]
+  },
+  "mirror": {
+    "enabled": false,
+    "folder": "",
+    "max_mb": 500,
+    "keep_days": 14,
+    "max_per_cycle": 3
+  },
+  "runners": {
+    "enabled": false,
+    "scope": "owner",
+    "group_by": "none",
+    "model": {
+      "enabled": false,
+      "jobs_per_cycle": 10,
+      "thirdparty_labels": ["blacksmith", "buildjet", "namespace-profile", "depot", "warpbuild", "ubicloud", "runs-on", "actuated", "cirrus-runners", "codspeed"],
+      "large_labels": [],
+      "self_labels": [],
+      "queue_warn_minutes": 20,
+      "observed_reads_per_cycle": 0,
+      "runaway_runs_per_hour": 20,
+      "runaway_ignore_events": ["pull_request", "pull_request_target"],
+      "thirdparty_usd_per_minute": 0.0,
+      "alerts": true,
+      "alert_level": "warning"
+    }
+  },
+  "upstream": {
+    "enabled": false,
+    "refresh_hours": 12,
+    "requests_per_hour": 6,
+    "forks_per_request": 8,
+    "news_days": 7,
+    "notify": false,
+    "repos": []
+  },
+  "api": {
+    "v1_enabled": "auto",
+    "experimental_routes": false,
+    "default_limit": 50,
+    "max_limit": 200,
+    "cursor_ttl_seconds": 900,
+    "gzip_min_bytes": 1024
+  },
+  "otlp": {
+    "enabled": false,
+    "endpoint": "",
+    "interval_seconds": 60,
+    "cicd_conventions": false,
+    "job_spans": false
+  },
+  "organizations": {
+    "discover": false
+  },
+  "finops": {
+    "jobs_per_cycle": 0,
+    "by_change": false,
+    "co2": false,
+    "co2_watts": 40,
+    "co2_grams_per_kwh": 400
+  },
+  "limits": {
+    "warn_percent": 80,
+    "memory_mb": 512
+  },
+  "refresh": {
+    "share_by_workflow": false,
+    "share_seconds": 20
+  },
+  "fleet": {
+    "page_size": 50,
+    "group_by": "ecosystem",
+    "sort": "risk",
+    "show_all_active": true,
+    "labels": [],
+    "saved_filters": [],
+    "meta_columns": [],
+    "meta_per_call": 20,
+    "meta_ttl_hours": 6,
+    "fork_behind": false,
+    "fork_behind_per_call": 5
+  },
+  "lessons": {
+    "blocked_egress": false,
+    "enabled": true,
+    "allow_write": false,
+    "retention_days": 180,
+    "max_entries": 5000,
+    "brief_max_bytes": 3000,
+    "recurring_from": 2,
+    "blocked_egress": false,
+    "oidc_exchange": false
+  },
+  "ai_alerts": {
+    "brief_skip_prefixes": [],
+    "enabled": false,
+    "folder": "",
+    "brief_max_bytes": 2048,
+    "hook": {
+      "enabled": false,
+      "url": "",
+      "max_per_hour": 6
+    },
+    "briefs": {
+      "access_log": false
+    },
+    "cascade": {
+      "enabled": true
+    },
+    "client_hook": {
+      "block_on_stop": false,
+      "cooldown_minutes": 20,
+      "enabled": true,
+      "max_chars": 2400,
+      "max_lines": 12,
+      "repeat_minutes": 30,
+      "stale_hours": 3
+    },
+    "diagnose": {
+      "enabled": false,
+      "executed_refs": false,
+      "log_lines": 10,
+      "max_bytes": 1500,
+      "max_per_cycle": 3,
+      "startup_lint": false
+    },
+    "heartbeat": {
+      "enabled": true,
+      "window_minutes": 15
+    },
+    "stream": {
+      "enabled": false,
+      "max_clients": 3,
+      "max_seconds": 3600
+    }
+  },
+  "retention": {
+    "enabled": true,
+    "events_days": 90,
+    "analytics_days": 180,
+    "mode": "archive",
+    "events_max_kb": 512,
+    "interval_hours": 24,
+    "warn_events_mb": 20
+  },
+  "audit_log": {
+    "enabled": true,
+    "max_mb": 10,
+    "maintainers_can_read": false,
+    "required": false,
+    "keep_generations": 5
+  },
+  "report_schedule": {
+    "enabled": false,
+    "cron": "0 8 * * 1",
+    "formats": "both",
+    "keep": 12,
+    "top": 10
+  },
+  "report_export": {
+    "txt": true,
+    "pdf": true,
+    "json": false,
+    "name": "monitor-{tab}-{date}",
+    "paper": "a4",
+    "pdf_path": "auto",
+    "limits": true
+  },
+  "score": {
+    "enabled": true,
+    "source": "ledger",
+    "window_days": 7,
+    "calibrating_hours": 24,
+    "min_runs": 20,
+    "min_coverage": 0.5,
+    "trend_flat": 2,
+    "weights": {
+      "reliability": 30,
+      "speed": 15,
+      "recovery": 15,
+      "collaboration": 15,
+      "security": 25
+    },
+    "limits": {
+      "reliability": {
+        "good": 0.98,
+        "bad": 0.5
+      },
+      "speed": {
+        "good": 600,
+        "bad": 3600
+      },
+      "recovery": {
+        "good": 1800,
+        "bad": 86400
+      },
+      "collaboration": {
+        "good": 172800,
+        "bad": 1209600
+      },
+      "security": {
+        "good": 0,
+        "bad": 100
+      }
+    },
+    "grades": {
+      "A": 90,
+      "B": 80,
+      "C": 70,
+      "D": 55
+    },
+    "alert": {
+      "enabled": true,
+      "drop_points": 10,
+      "notify_external": false
+    }
+  },
+  "tui": {
+    "theme": "dark",
+    "refresh_seconds": 5
+  },
+  "ai_notify": {
+    "confirmed_provider": "",
+    "cost_per_call_cents": 5,
+    "enabled": false,
+    "max_calls_per_hour": 4,
+    "max_cost_per_hour_cents": 50,
+    "timeout_seconds": 30
+  },
+  "central": {
+    "max_age_minutes": 120,
+    "source": "off"
+  },
+  "compare": {
+    "cache_seconds": 60,
+    "default_days_filter": "all",
+    "default_window_days": 7,
+    "enabled": false,
+    "include_in_report": false,
+    "min_days_of_history": 14,
+    "min_repo_runs": 3,
+    "min_resolved": 3,
+    "min_runs_per_window": 20,
+    "min_snapshots": 12,
+    "progressive": false,
+    "progressive_days": 7,
+    "top_changes": 10,
+    "workdays": ["1", "2", "3", "4", "5"]
+  },
+  "extra_reader": {
+    "any_folder": false,
+    "enabled": false,
+    "file": ""
+  },
+  "github_app": {
+    "app_id": "",
+    "enabled": false,
+    "installation_id": "",
+    "key_path": "",
+    "openssl_path": "",
+    "share_reads": false
+  },
+  "live": {
+    "sse": {
+      "enabled": false,
+      "max_clients": 3,
+      "max_seconds": 3600
+    }
+  },
+  "logs": {
+    "failed_step": {
+      "enabled": false,
+      "lines": 12,
+      "max_bytes": 2000,
+      "max_per_minute": 10
+    }
+  },
+  "network": {
+    "etag": true,
+    "graphql_batch": 20,
+    "graphql_checks": true,
+    "use_proxy": false
+  },
+  "ops": {
+    "verify_release": {
+      "fetch": false
+    },
+    "backup": {
+      "compress_level": 6,
+      "dir": "backups",
+      "enabled": false,
+      "encrypt": false,
+      "include_config": true,
+      "interval_hours": 24,
+      "keep": 7,
+      "key_env": ""
+    },
+    "doctor": {
+      "backup_max_age_days": 8,
+      "min_free_mb": 500,
+      "sqlite_check": "quick",
+      "sqlite_timeout_s": 20,
+      "strict_exit": false,
+      "webhook_min_length": 16
+    },
+    "purge": {
+      "enabled": false,
+      "require_backup_hours": 24
+    }
+  },
+  "pagination": {
+    "collab_pages": 3,
+    "cursor_pages": 3,
+    "job_pages": 2,
+    "workflow_pages": 3
+  },
+  "ports": {
+    "complete": 8765,
+    "lite": 8766
+  },
+  "reports": {
+    "max_calls_per_cycle": 4,
+    "queue": {
+      "enabled": false
+    },
+    "release_view": {
+      "enabled": false
+    },
+    "supply_chain": {
+      "enabled": false
+    },
+    "workflow_hygiene": {
+      "enabled": false
+    }
+  },
+  "workspaces": {
+    "list": [],
+    "active": ""
+  },
+  "backpressure": {
+    "enabled": false,
+    "max_reads_per_cycle": 0,
+    "shed_percent": 150,
+    "min_reads": 20
+  },
+  "sampling": {
+    "active_probe": false,
+    "api_budget_per_hour": 0,
+    "default_branch_probe": false,
+    "min_coverage_minutes": 30
+  },
+  "savings": {
+    "feeds": {
+      "enabled": false,
+      "max_age_minutes": 240,
+      "method": "atom"
+    },
+    "webhook_first": false,
+    "webhook_live_per_repo": false,
+    "webhook_full_minutes": 360,
+    "webhook_window_minutes": 60
+  },
+  "screens": {
+    "menu": true,
+    "menu_target": "new",
+    "menu_max_windows": 4,
+    "menu_rotate_seconds": 20,
+    "menu_tv_scale": 1.5,
+    "safe_margin_percent": 0,
+    "alert_hold_seconds": 30,
+    "blink": true,
+    "blink_calm_minutes": 30,
+    "burn_in_protection": true,
+    "default_density": "normal",
+    "default_theme": "inherit",
+    "enabled": false,
+    "glance_seconds": 3,
+    "group_map": true,
+    "hide_healthy": false,
+    "idle_dim_minutes": 0,
+    "life": true,
+    "logo_corner": "top-right",
+    "logo_max_height": 64,
+    "logo_max_width": 160,
+    "logo_fleet": false,
+    "logo_now": false,
+    "logo_overview": true,
+    "logo_sentinels": false,
+    "min_font_px": 12,
+    "version_check_seconds": 300,
+    "mode": "three",
+    "night_dim": false,
+    "night_dim_from_hour": 22,
+    "night_dim_to_hour": 7,
+    "refresh_seconds": 10,
+    "rotate_every_seconds": 20,
+    "rotate_seconds": 0,
+    "show_repo_names": "public",
+    "sound": false,
+    "sound_voices": "",
+    "sound_volume": 0,
+    "theme_fleet": "inherit",
+    "theme_now": "inherit",
+    "theme_overview": "inherit",
+    "theme_sentinels": "inherit",
+    "transition": "fade"
+  },
+  "ui": {
+    "alerts_sort": "server",
+    "now_sort": "ecosystem",
+    "orientation": "auto",
+    "remember_folds": true,
+    "rotate_seconds": 0,
+    "screen1_orientation": "auto",
+    "screen1_tabs": "",
+    "screen2_orientation": "auto",
+    "screen2_tabs": "",
+    "screen3_orientation": "auto",
+    "screen3_tabs": "",
+    "theme": "auto",
+    "about_org_logo": false,
+    "compact": "auto",
+    "palette": true
+  },
+  "audit_dir": "",
+  "readpool": {
+    "prefer": {
+      "discovery": "auto",
+      "history": "auto",
+      "issues": "auto",
+      "other": "auto",
+      "runs": "auto",
+      "security": "auto"
+    },
+    "reserve": {
+      "app": 0,
+      "extra": 0,
+      "user": 0
+    }
+  },
+  "signed_dir": "",
+  "workspace_root": "",
+  "_available_settings": {
+    "_note": "Settings of this version that this file does not set, each with the value used while it is absent. Nothing reads this block: to change one, write it in its own block (for example follow.enabled as \"follow\": {\"enabled\": true}). A setting left out follows the default of every new version.",
+    "ai.assistant.can_propose": false,
+    "ai.chat.enabled": false,
+    "ai.rag.enabled": false,
+    "ai.rag.max_mb": 200,
+    "ai.rag.model": "",
+    "ai.rag.url": "http://127.0.0.1:11434",
+    "audit_checkpoints.enabled": false,
+    "audit_export.allow_private_targets": false,
+    "audit_export.batch": 100,
+    "audit_export.ca_file": "",
+    "audit_export.enabled": false,
+    "audit_export.host": "",
+    "audit_export.max_mb": 50,
+    "audit_export.path": "",
+    "audit_export.port": 6514,
+    "audit_export.spool_mb": 50,
+    "audit_export.target": "file",
+    "audit_export.tls": true,
+    "audit_export.token_env": "",
+    "audit_export.url": "",
+    "external_ci.alert.enabled": true,
+    "external_ci.alert.level": "error",
+    "external_ci.allow_private_targets": false,
+    "external_ci.azure.enabled": false,
+    "external_ci.breaker.failures": 3,
+    "external_ci.buildbot.max_builders": 50,
+    "external_ci.enabled": false,
+    "external_ci.experimental": true,
+    "external_ci.gitlab.max_pipelines": 30,
+    "external_ci.jenkins.enabled": false,
+    "external_ci.logs.enabled": false,
+    "external_ci.logs.keep_hours": 72,
+    "external_ci.logs.max_kb": 64,
+    "external_ci.logs.tail_lines": 200,
+    "external_ci.max_bytes": 2000000,
+    "external_ci.refresh_seconds": 600,
+    "external_ci.sources": [],
+    "external_ci.timeout_s": 15,
+    "fleet.cctray": false,
+    "fleet.disabled": [],
+    "fleet.roles": ["release=*release*|*publish*", "nightly=*nightly*|*schedule*", "benchmark=*bench*", "docs=*doc*|*pages*", "build=*build*|*firmware*|*package*", "test=*test*|*ci*|*check*"],
+    "fleet.security_api": false,
+    "follow.annotations": false,
+    "follow.dependencies": true,
+    "follow.enabled": false,
+    "follow.interval_s": 8,
+    "follow.max_calls_per_hour": 600,
+    "follow.max_runs": 5,
+    "follow.quota_floor": 1000,
+    "follow.step_logs": false,
+    "follow.wake_on_webhook": false,
+    "plugins.alert_title_max": 120,
+    "plugins.breaker.failures": 3,
+    "plugins.enabled": false,
+    "plugins.entry_points": false,
+    "plugins.official.discussions.days": 7,
+    "plugins.official.discussions.enabled": false,
+    "plugins.official.packages.enabled": false,
+    "plugins.official.packages.max_versions": 50,
+    "plugins.official.packages.types": ["container"],
+    "plugins.official_timeout_s": 300,
+    "plugins.reverify_on_start": true,
+    "plugins.third_party.enabled": false,
+    "plugins.worker.max_output_kb": 256,
+    "plugins.worker.memory_mb": 256,
+    "plugins.worker.platforms_ok": ["linux", "windows", "darwin"],
+    "plugins.worker.timeout_s": 20,
+    "posture.alerts": true,
+    "posture.audit_log": false,
+    "posture.deploy_max_days": 365,
+    "posture.enabled": false,
+    "posture.ignore_owner_admin": true,
+    "posture.org_checks": true,
+    "posture.profile": "basic",
+    "posture.refresh_hours": 24,
+    "posture.release_branches": ["release/*", "release-*", "hotfix/*"],
+    "posture.release_stale_days": 0,
+    "posture.release_window": "",
+    "posture.releases": true,
+    "posture.repos_per_cycle": 3,
+    "posture.review_sample": 0,
+    "posture.runner_runs": 0,
+    "posture.skip": [],
+    "posture.stored_max_days": 365,
+    "posture.types": [],
+    "posture.upstream": false,
+    "retention.ai_log_days": 0,
+    "retention.audit_days": 0,
+    "retention.backups_days": 0,
+    "retention.legal_hold": false,
+    "retention.reports_days": 0,
+    "secrets.backend": "local",
+    "secrets.bitwarden.item": "",
+    "secrets.cloud.ref": "",
+    "secrets.reload_on_rotate": true,
+    "secrets.reload_seconds": 900,
+    "secrets.sops.field": "token",
+    "secrets.sops.file": "",
+    "secrets.vault.addr": "",
+    "secrets.vault.field": "token",
+    "secrets.vault.path": "",
+    "secrets.vault.token_env": "VAULT_TOKEN",
+    "security.egress_allow": [],
+    "security.egress_policy": "default",
+    "security.read_only_strict": false,
+    "sources.multi_owner": false,
+    "teamwork.auto_rerun": false,
+    "teamwork.bot_authors": ["dependabot[bot]", "renovate[bot]"],
+    "teamwork.bot_branches": ["dependabot/*", "renovate/*"],
+    "teamwork.bot_labels": ["dependencies"],
+    "teamwork.cancel_policy": [],
+    "teamwork.dismiss_allowed": [],
+    "teamwork.dismiss_days": 30,
+    "teamwork.dismissed_alerts": false,
+    "teamwork.enabled": false,
+    "teamwork.forks_help": false,
+    "teamwork.hide_workflows": ["Dependabot Updates"],
+    "teamwork.inactive_workflows": false,
+    "teamwork.keep_alive_days": 0,
+    "teamwork.queued_hours": 6,
+    "teamwork.refresh_hours": 6,
+    "teamwork.repos_per_cycle": 3,
+    "teamwork.runner_hooks": false,
+    "teamwork.stuck_hours": 6,
+    "traffic.enabled": false,
+    "traffic.keep_days": 400,
+    "traffic.repos": [],
+    "traffic.repos_per_cycle": 2,
+    "traffic.views_clones": true,
+    "ui.copy_report.enabled": true
+  }
+}

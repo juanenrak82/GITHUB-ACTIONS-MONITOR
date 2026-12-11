@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "ecosystem": "ELECTRO-HOBBY-3D",
+  "name": "TOOLS-GITHUB-ACTIONS-MONITOR",
+  "version": "2.2.4",
+  "role": "tool",
+  "stack": "python",
+  "technologies": [
+    "Python 3.11+",
+    "GitHub CLI (gh)",
+    "Prometheus",
+    "Grafana"
+  ],
+  "deployment_target": "user-pc",
+  "maturity": "functional",
+  "evidence": "field",
+  "evidence_record": "Run by the maintainer on his own computer against his real repositories.",
+  "hardware_bound": true,
+  "family": "Tools",
+  "parent": null,
+  "native_version": {
+    "file": "monitor/src/github_actions_monitor/tool_version.py",
+    "pattern": "^TOOL_VERSION = \"(\\d+)\\.(\\d+)\\.(\\d+)\""
+  },
+  "build": "python -m unittest discover -s monitor/tests",
+  "notes": "A standalone tool: it belongs to no ecosystem and needs none of them. It watches the GitHub Actions workflows of the repositories of its owner and shows them on a local page. Part of the Tools group of the profile."
+}

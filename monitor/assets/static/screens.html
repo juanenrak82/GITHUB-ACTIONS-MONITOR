@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+  GPL-3.0-or-later - see LICENSE
+-->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>GitHub Actions Monitor</title>
+<style>
+:root{--bg:#070d14;--bg2:#0c1622;--card:#101c2b;--card2:#0d1724;--line:#1d3047;--tx:#e6f1fb;--mut:#7f98b3;--cy:#22d3ee;--cy2:#0e7490;--ok:#34d399;--warn:#fbbf24;--bad:#fb4b4b;--info:#60a5fa;--glow:rgba(34,211,238,.18);--halo:rgba(251,75,75,.55)}
+:root[data-theme=light]{--bg:#eef3f8;--bg2:#e3ebf3;--card:#ffffff;--card2:#f6f9fc;--line:#c9d6e3;--tx:#0b1b2b;--mut:#4d6580;--cy:#0891b2;--cy2:#155e75;--ok:#047857;--warn:#a16207;--bad:#c81e1e;--info:#1d4ed8;--glow:rgba(8,145,178,.14);--halo:rgba(200,30,30,.45)}
+/* the sixteen themes of the main page (read from the page itself by the server) and the names the wall screens give to their colours */
+/*THEME_CSS*/
+:root[data-studio]{--bg2:var(--panel2);--card:var(--panel);--card2:var(--panel2);--tx:var(--text);--mut:color-mix(in srgb,var(--text) 90%,var(--panel2));--cy:var(--acc);--cy2:var(--acc2);--info:var(--run);--glow:color-mix(in srgb,var(--acc) 22%,transparent);--halo:color-mix(in srgb,var(--bad) 55%,transparent)}
+:root[data-theme=contrast]{--bg:#000;--bg2:#000;--card:#000;--card2:#000;--line:#ffffff;--tx:#fff;--mut:#e0e0e0;--cy:#00e5ff;--cy2:#00e5ff;--ok:#00ff7f;--warn:#ffd700;--bad:#ff4040;--info:#7ab8ff;--glow:rgba(255,255,255,.12);--halo:rgba(255,64,64,.8)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+/* --safe is the part of each edge (in percent of the window) that a television may cut and the screens keep clear (screens.safe_margin_percent, ?safe=): the type shrinks with it, so the whole design fits in what is left */
+html{--k:1;--d:1;--safe:0;--minpx:12;font-size:max(calc(var(--minpx)*1px/.8),calc(var(--k)*var(--d)*(1 - var(--safe)/50)*min(100vw/120,100vh/67.5)));background:var(--bg);color:var(--tx)}
+html[data-density=compact]{--d:.9}
+html[data-density=large]{--d:1.12}
+@media (orientation:portrait){html{font-size:max(calc(var(--minpx)*1px/.8),calc(var(--k)*var(--d)*(1 - var(--safe)/50)*min(100vw/62,100vh/108)))}}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif;background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg));height:100vh;overflow:hidden;font-size:1rem;line-height:1.25;transition:filter 2s,opacity .6s}
+:lang(ja) body{font-family:system-ui,"Yu Gothic UI","Meiryo","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif}
+:lang(zh) body{font-family:system-ui,"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC","Noto Sans SC",sans-serif}
+:root[data-studio] body{background:var(--page,var(--bg))}
+body.dim{filter:brightness(.35)}
+body.idle{filter:brightness(.5)}
+body.offline #stage{opacity:.5;filter:grayscale(.7)}
+#wrap{position:absolute;inset:0;overflow:hidden}
+#stage{position:absolute;inset:0;transform:translate(calc(var(--sx,0)*.3rem),calc(var(--sy,0)*.3rem));display:flex;flex-direction:column;padding:calc(1rem + var(--safe)*1vh) calc(1.2rem + var(--safe)*1vw) calc(.8rem + var(--safe)*1vh);gap:.7rem;transition:transform 30s linear,opacity .6s,filter .6s}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:.7rem;min-width:0}
+.brand b{font-size:1.5rem;line-height:1.5;letter-spacing:.02em;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.brand .tag{font-size:.95rem;line-height:1.4;color:var(--mut);border:1px solid var(--line);border-radius:.4rem;padding:.1rem .5rem;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pulse{width:.8rem;height:.8rem;border-radius:50%;background:var(--cy);box-shadow:0 0 .9rem var(--cy);flex:0 0 auto}
+.clock{font-variant-numeric:tabular-nums;font-size:1.7rem;font-weight:600;text-align:right;white-space:nowrap;flex:0 0 auto}
+.clock small{display:block;font-size:.8rem;color:var(--mut);font-weight:400}
+.mid{flex:1 1 0;min-width:0;display:flex;justify-content:center;gap:.5rem;font-size:.9rem;color:var(--mut)}
+.dots{display:flex;gap:.45rem;align-items:center}
+.dots i{width:.55rem;height:.55rem;border-radius:50%;background:var(--line);display:block}
+.dots i.on{background:var(--cy)}
+#banner{flex:0 0 auto;border:1px solid var(--bad);color:var(--tx);border-radius:.5rem;padding:.35rem .8rem;font-weight:600;font-size:1.05rem;background:color-mix(in srgb,var(--bad) 12%,transparent)}
+#banner[hidden]{display:none}
+#banner.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.screen{flex:1 1 0;min-height:0;display:grid;gap:.8rem;transition:opacity .6s,transform .6s}
+.screen[hidden]{display:none}
+.screen.out{opacity:0}
+.screen.out.slide{transform:translateX(-4rem)}
+.wavehost{position:relative}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:.8rem;padding:.8rem 1rem;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.5rem;position:relative;overflow:hidden;box-shadow:0 0 1.4rem var(--glow)}
+.card h2{font-size:.95rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);line-height:1.15;overflow-wrap:anywhere;flex:0 0 auto}
+.card .body{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;gap:.35rem}
+.big{font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--info)}.unknown{color:var(--mut)}
+.ico{display:inline-block;width:1.2em;text-align:center;font-weight:700}
+.lamp::before{content:"\25CF"}
+.l-ok::before{content:"\2713"}.l-warn::before{content:"!"}.l-bad::before{content:"\2715"}.l-info::before{content:"i"}.l-unknown::before{content:"?"}
+.row{display:flex;align-items:center;gap:.6rem;min-width:0}
+.row .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .v{flex:0 0 auto;font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.list{display:flex;flex-direction:column;gap:.3rem;min-height:0;overflow:hidden;flex:1}
+.list>*{flex:0 0 auto}
+.empty{color:var(--mut);display:flex;align-items:center;gap:.5rem;font-size:1.05rem}
+svg{display:block}
+.ring{position:relative;aspect-ratio:1;height:100%;max-height:100%;min-height:0}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .trk{fill:none;stroke:var(--line);stroke-width:9}
+.ring .arc{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1),stroke .6s}
+.ring .mid2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .mid2 b{font-size:2.6rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.ring .mid2 span{font-size:1rem;line-height:1.2;color:var(--mut)}
+.scorebox{display:flex;align-items:center;gap:1rem;flex:1;min-height:0;min-width:0}
+.scorebox>div:last-child{min-width:0;overflow-wrap:anywhere}
+.letter{font-size:5rem;font-weight:800;line-height:1.3}
+#score-trend{margin-top:.2rem}
+.fleet{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;flex:1;min-height:0}
+.tile{border:1px solid var(--line);border-radius:.6rem;padding:.4rem .6rem;display:flex;flex-direction:column;justify-content:center;min-width:0;position:relative}
+.tile .big{font-size:2.6rem}
+.tile .lab{font-size:.9rem;color:var(--mut);display:flex;gap:.4rem;align-items:center;flex-wrap:wrap;line-height:1.15}
+.tile .lab span{min-width:0;overflow-wrap:anywhere}
+.tile.t-ok .big{color:var(--ok)}.tile.t-bad .big{color:var(--bad)}.tile.t-warn .big{color:var(--warn)}.tile.t-info .big{color:var(--info)}
+/* the map of the fleet by groups (the grouping of the Fleet view): one bar per group, the bad ones first; it takes the rows that fit and no more */
+#a-fleet.hasmap .fleet{flex:0 0 auto}
+#a-fleet.hasmap .tile{padding:.15rem .5rem}#a-fleet.hasmap .tile .big{font-size:1.7rem;line-height:1.1}#a-fleet.hasmap .tile .lab{font-size:.8rem}
+.gmap{display:flex;flex-direction:column;gap:.22rem;min-height:0;overflow:hidden;flex:1}
+.gmap[hidden]{display:none}
+.gmap .gh{font-size:.8rem;color:var(--mut);line-height:1.15;overflow-wrap:anywhere;flex:0 0 auto}
+.gmap>*{flex:0 0 auto}
+.gmap .g{display:grid;grid-template-columns:minmax(3rem,32%) 1fr minmax(2.4rem,auto);gap:.4rem;align-items:center;font-size:.85rem;min-height:0}
+.gmap .g .gn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmap .g .gb{display:flex;height:.7rem;border-radius:.35rem;overflow:hidden;background:var(--line)}
+.gmap .g .gb i{display:block;height:100%}.gmap .g .gb .s-bad{background:var(--bad)}.gmap .g .gb .s-warn{background:var(--warn)}.gmap .g .gb .s-ok{background:var(--ok)}.gmap .g .gb .s-unknown{background:var(--mut);opacity:.5}
+.gmap .g .gv{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.flash-ok{animation:flashok 1.4s ease-out 1}
+.chart{flex:1;min-height:0;position:relative}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart .axis{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:.5rem;font-size:.8rem;line-height:1.1;color:var(--mut)}
+.more{color:var(--mut);font-size:.9rem;font-weight:600;letter-spacing:.02em}
+.heat .more{grid-column:1/-1;align-self:center}
+.legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-size:.85rem;color:var(--mut);flex:0 0 auto}
+.legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:.2rem;margin-right:.35rem;vertical-align:-.1rem}
+.area{vector-effect:non-scaling-stroke}
+.heat{display:grid;gap:.18rem;flex:1;min-height:0;grid-auto-rows:minmax(1.1rem,1fr);overflow:hidden}
+.heat .hr{display:grid;grid-template-columns:7.5rem repeat(24,1fr);gap:.14rem;align-items:stretch;min-height:0}
+.heat .hn{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+.heat .c{border-radius:.15rem;background:var(--line);opacity:.4}
+.heat .c1{background:var(--ok);opacity:.85}.heat .c2{background:var(--warn);opacity:.9}.heat .c3{background:var(--bad);opacity:1}
+.heat .hr.red .hn{color:var(--bad);font-weight:700}
+.bar{height:.55rem;border-radius:.3rem;background:var(--line);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy2),var(--cy));width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bar.ind i{width:35%;position:absolute}
+.rowbar{display:flex;flex-direction:column;gap:.2rem;border-left:.25rem solid var(--cy);padding-left:.6rem}
+.rowbar.stuck{border-color:var(--warn)}
+.rowbar .top{display:flex;gap:.6rem;align-items:baseline;min-width:0}
+.rowbar .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.rowbar .v{color:var(--mut);font-variant-numeric:tabular-nums;flex:0 0 auto;white-space:nowrap}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:.4rem;padding:0 .4rem;font-size:.8rem;color:var(--mut);white-space:nowrap}
+.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.warn{border-color:var(--warn);color:var(--warn)}.chip.bad{border-color:var(--bad);color:var(--bad)}
+.failrow{display:flex;gap:.6rem;align-items:center;border:1px solid var(--bad);border-radius:.5rem;padding:.25rem .6rem;min-width:0;background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.failrow .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.failrow .v{color:var(--mut);font-variant-numeric:tabular-nums;flex:0 0 auto;white-space:nowrap}
+.gauge{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.gauge svg{width:100%;height:100%;max-height:100%}
+.gauge .mid2{position:absolute;left:0;right:0;bottom:8%;text-align:center}
+.gauge .mid2 b{font-size:2.2rem;font-variant-numeric:tabular-nums}
+.gauge .trk{fill:none;stroke:var(--line);stroke-width:8;stroke-linecap:round}
+.gauge .arc{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1),stroke .6s}
+.ticker{display:flex;flex-direction:column;gap:.18rem;overflow:hidden;flex:1;min-height:0}
+.ticker .ev{display:flex;gap:.6rem;align-items:center;min-width:0;white-space:nowrap}
+.ticker .ev .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ticker .ev .v{color:var(--mut);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.timeline{position:relative;flex:1;min-height:0}
+.timeline .track{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--line)}
+.timeline .now{position:absolute;right:0;top:12%;bottom:12%;width:2px;background:var(--cy);box-shadow:0 0 .8rem var(--cy)}
+.timeline .tick{position:absolute;top:50%;transform:translate(-50%,0);font-size:.8rem;color:var(--mut);padding-top:.5rem;white-space:nowrap}
+.timeline .tick.last{transform:translate(-100%,0);padding-right:.5rem}
+.timeline .pt{position:absolute;width:1.1rem;height:1.1rem;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--bg);transition:left 1s linear}
+.timeline .pt.ok{background:var(--ok)}.timeline .pt.bad{background:var(--bad)}.timeline .pt.run{background:var(--cy)}.timeline .pt.wait{background:var(--warn)}.timeline .pt.skip{background:var(--mut)}
+.sen-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:.7rem;min-height:0}
+.sen{border:1px solid var(--line);border-radius:.7rem;padding:.5rem .7rem;display:flex;flex-direction:column;gap:.3rem;min-width:0;min-height:0;overflow:hidden;background:linear-gradient(180deg,var(--card),var(--card2))}
+.sen .hd{display:flex;gap:.5rem;align-items:center;min-width:0}
+.sen .hd b{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.15;font-size:1.05rem}
+.sen .num{font-size:3.4rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.sen .mini{height:2.6rem;width:2.6rem;position:relative;flex:0 0 auto}
+.sen .mini svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sen .mini .trk{fill:none;stroke:var(--line);stroke-width:12}
+.sen .mini .arc{fill:none;stroke:var(--cy);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1.2s}
+.sen.s-bad{border-color:var(--bad)}.sen.s-warn{border-color:var(--warn)}.sen.s-ok{border-color:var(--ok)}
+.sen .meta{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:auto}
+.radar{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.radar svg{height:100%;max-width:100%;aspect-ratio:1}
+.radar .rg{fill:none;stroke:var(--line);stroke-width:.4}
+.radar .sweep{transform-origin:50px 50px}
+.radar .blip{opacity:.9}
+.bars{display:flex;flex-direction:column;gap:.45rem;flex:1;min-height:0;justify-content:center}
+.bars .br{display:flex;align-items:center;gap:.6rem}
+.bars .br .nm{flex:0 1 auto;max-width:45%;min-width:0;overflow-wrap:anywhere;line-height:1.1;font-size:.95rem}
+.bars .br .bar{flex:1}
+.bars .br .v{flex:0 0 auto;min-width:2.6rem;text-align:right;font-variant-numeric:tabular-nums}
+.bars .br.critical i,.bars .br.error i{background:var(--bad)}.bars .br.warning i{background:var(--warn)}.bars .br.info i{background:var(--info)}
+.kiosk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(.3rem + var(--safe)*1vh);opacity:.25;background:none;border:1px solid var(--line);color:var(--mut);border-radius:.4rem;padding:.1rem .5rem;font-size:.8rem;cursor:pointer}
+.kiosk:hover,.kiosk:focus{opacity:1}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:var(--mut);font-size:.8rem;flex:0 0 auto}
+/* the logo of the organization: a box of its own in the header or the footer, so it never covers the content; its largest size is in pixels at 1920 x 1080 and grows with the screen; the picture keeps its shape */
+.orglogo{display:block;flex:0 0 auto;width:auto;height:auto;object-fit:contain;max-width:calc(var(--lw,160)*.0625rem);max-height:calc(var(--lh,64)*.0625rem)}
+.orglogo[hidden]{display:none}
+/* a logo drawn for a dark wall (light letters) is lost on a light one and the other way round: when the page finds that 15 percent or more of it would vanish against the screen, the logo stands on a plate of the opposite tone */
+.orglogo[data-plate]{box-sizing:border-box;padding:.3rem .55rem;border-radius:.45rem}
+.orglogo[data-plate=dark]{background:black}.orglogo[data-plate=light]{background:whitesmoke}
+header>.orglogo:first-child{margin-right:1rem}header>.orglogo:last-child{margin-left:1rem}
+/* overview */
+#s-overview{grid-template-columns:1.05fr 1.2fr 1.6fr 1.15fr;grid-template-rows:1.1fr 1.25fr .8fr;grid-template-areas:"score fleet trend trend" "heat heat top queue" "events events events api"}
+#a-score{grid-area:score}#a-fleet{grid-area:fleet}#a-trend{grid-area:trend}#a-heat{grid-area:heat}#a-top{grid-area:top}#a-queue{grid-area:queue}#a-events{grid-area:events}#a-api{grid-area:api}
+/* fleet: the repositories by group, a square for each healthy one and a chip with the name for each one that needs a look */
+#s-fleet{grid-template-columns:1fr;grid-template-rows:auto 1fr;grid-template-areas:"fsum" "fgrp"}
+#f-sum{grid-area:fsum}#f-grp{grid-area:fgrp}
+#f-fleet{grid-template-columns:repeat(4,1fr);flex:0 0 auto}
+#f-fleet .tile{padding:.2rem .6rem}#f-fleet .tile .big{font-size:2.2rem;line-height:1.1}
+.fgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));grid-auto-rows:minmax(0,1fr);gap:.7rem;height:100%;min-height:0}
+.fg{border:1px solid var(--line);border-radius:.6rem;padding:.4rem .6rem;display:flex;flex-direction:column;gap:.3rem;min-height:0;min-width:0;overflow:hidden;position:relative}
+.fg .gh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 .5rem;font-size:.9rem;line-height:1.15;flex:0 0 auto;min-width:0}
+.fg .gh b{min-width:0;overflow-wrap:anywhere}
+.fg .gh span{color:var(--mut);font-size:.85rem;min-width:0;overflow-wrap:anywhere}
+.fg .tiles{flex:1 1 0;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:.25rem;overflow:hidden}
+.tiles .ft{width:.85rem;height:.85rem;border-radius:.2rem;background:var(--ok);opacity:.8}
+.tiles .tn{font-size:.8rem;line-height:1.25;padding:0 .4rem;border-radius:.3rem;border:1px solid var(--line);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tiles .tn.s-bad{color:var(--bad);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.tiles .tn.s-warn{color:var(--warn);border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent)}
+.tiles .tn.s-unknown{color:var(--mut)}
+.tiles .more{flex:0 0 100%}
+.fgroups>.more{grid-column:1/-1}
+/* the glance: what changed in the last look, for a few seconds, in the middle of the header */
+#glance{display:flex;flex-wrap:wrap;gap:.2rem .4rem;min-width:0;justify-content:center;align-items:center}
+#glance span{border:1px solid var(--line);border-radius:.4rem;padding:0 .45rem;font-size:.85rem;line-height:1.3;white-space:nowrap;color:var(--tx)}
+#glance span.up{border-color:var(--bad)}#glance span.down{border-color:var(--ok)}
+/* now */
+#s-now{grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:1fr 1fr .62fr;grid-template-areas:"run queue fail" "run appr merge" "tl tl tl"}
+#n-run{grid-area:run}#n-queue{grid-area:queue}#n-fail{grid-area:fail}#n-appr{grid-area:appr}#n-merge{grid-area:merge}#n-tl{grid-area:tl}
+/* sentinels */
+#s-sentinels{grid-template-columns:1fr 3.2fr;grid-template-rows:1fr;grid-template-areas:"side cards"}
+#c-side{grid-area:side;display:grid;grid-template-rows:1.3fr 1fr;gap:.8rem;min-height:0}#c-cards{grid-area:cards}
+@media (orientation:portrait){
+#s-fleet{grid-template-columns:1fr}
+#f-fleet{grid-template-columns:repeat(2,1fr)}
+#s-overview{grid-template-columns:1fr 1fr;grid-template-rows:.9fr .8fr .9fr 1fr .8fr .8fr;grid-template-areas:"score fleet" "trend trend" "heat heat" "top top" "queue api" "events events"}
+#s-now{grid-template-columns:1fr 1fr;grid-template-rows:1.3fr .9fr .9fr .7fr .6fr;grid-template-areas:"run run" "queue appr" "fail fail" "merge merge" "tl tl"}
+#s-sentinels{grid-template-columns:1fr;grid-template-rows:.55fr 1.7fr;grid-template-areas:"side" "cards"}
+#c-side{grid-template-rows:none;grid-template-columns:1fr 1fr}
+.sen-grid{grid-template-columns:repeat(3,1fr)}
+.heat .hr{grid-template-columns:5.5rem repeat(24,1fr)}}
+/* motion: nothing moves for who asked for less */
+@media (prefers-reduced-motion:no-preference){
+@keyframes rise{from{opacity:0;transform:translateY(1.2rem) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(.82)}}
+@keyframes failblink{0%,100%{box-shadow:0 0 .2rem var(--halo);border-color:var(--bad)}50%{box-shadow:0 0 1.6rem .3rem var(--halo);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}}
+@keyframes failflash{0%{box-shadow:inset 0 0 7rem 1rem var(--halo)}100%{box-shadow:inset 0 0 0 0 transparent}}
+@keyframes indet{from{left:0}to{left:65%}}
+@keyframes flashok{0%{background:color-mix(in srgb,var(--ok) 60%,transparent)}100%{background:transparent}}
+@keyframes draw{from{stroke-dashoffset:var(--len,400)}to{stroke-dashoffset:0}}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@keyframes ping{0%{opacity:1;r:3.2}18%{opacity:.35;r:2.2}100%{opacity:.35;r:2.2}}
+@keyframes slide{0%{background-position:0 0}100%{background-position:3rem 0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes changed{0%{background:color-mix(in srgb,var(--cy) 55%,transparent)}100%{background:transparent}}
+@keyframes trail{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--cy) 70%,transparent)}100%{box-shadow:0 0 1.6rem 1.2rem transparent}}
+@keyframes wave{0%{transform:scale(.7);opacity:.85}100%{transform:scale(1.5);opacity:0}}
+@keyframes enterslide{from{opacity:0;transform:translateX(4rem)}to{opacity:1;transform:none}}
+.card,.sen{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+.fail{animation:failblink 1.6s ease-in-out infinite}
+.fail.calm{animation:none}
+.fail-new{animation:failflash 1.2s ease-out 1}
+.noblink .fail{animation:none}
+.chart path.line{stroke-dasharray:var(--len,400);animation:draw 1.6s ease-out both}
+.bar.ind i{animation:indet 1.8s ease-in-out infinite alternate}
+.radar .sweep{animation:sweep 7s linear infinite}
+.radar .blip.hot{animation:ping 7s linear infinite;animation-delay:calc(var(--a)/360*7s)}
+.live-dot{animation:pulse 1.6s ease-in-out infinite}
+.changed{animation:changed 1.4s ease-out 1}
+.trail{animation:trail 1.8s ease-out 1}
+.wavefx{position:absolute;inset:0;border-radius:inherit;border:.15rem solid var(--bad);pointer-events:none;animation:wave 1.4s ease-out 1 forwards}
+.screen.enter{animation:fade .6s ease-out both}
+.screen.enter.slide{animation:enterslide .6s cubic-bezier(.2,.8,.2,1) both}
+}
+.fail{border-color:var(--bad);box-shadow:0 0 1.1rem .1rem var(--halo)}
+.fail.calm{box-shadow:0 0 .8rem 0 var(--halo)}
+.noblink .fail{box-shadow:0 0 1.1rem .1rem var(--halo)}
+.live-dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--cy)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.radar .sweep{transform:rotate(40deg)}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<header>
+ <img class="orglogo" id="lg-tl" alt="" hidden>
+ <div class="brand"><span class="pulse" aria-hidden="true"></span><b id="h-title"></b><span class="tag" id="h-tag"></span></div>
+ <div class="mid"><div class="dots" id="h-dots" aria-hidden="true"></div><div id="glance" role="status" aria-live="off" hidden></div></div>
+ <div class="clock" id="clock" aria-live="off"></div>
+ <img class="orglogo" id="lg-tr" alt="" hidden>
+</header>
+<div id="banner" role="status" hidden></div>
+<main class="screen" id="s-overview" aria-labelledby="h-title">
+ <section class="card" id="a-score" style="--i:0"><h2 id="a-score-h"></h2><div class="body"><div class="scorebox"><div class="ring" id="r-score"></div><div><div class="letter" id="score-letter"></div><div class="mut" id="score-trend"></div></div></div></div></section>
+ <section class="card" id="a-fleet" style="--i:1"><h2 id="a-fleet-h"></h2><div class="body"><div class="fleet" id="fleet"></div><div class="gmap" id="gmap" hidden></div></div></section>
+ <section class="card" id="a-trend" style="--i:2"><h2 id="a-trend-h"></h2><div class="body" style="display:grid;grid-template-columns:1.7fr 1fr;gap:.9rem"><div style="display:flex;flex-direction:column;min-height:0;gap:.3rem"><div class="legend" id="trend-leg"></div><div class="chart" id="ch24"></div></div><div style="display:flex;flex-direction:column;min-height:0;gap:.3rem"><div class="mut" id="ch7-h"></div><div class="chart" id="ch7"></div></div></div></section>
+ <section class="card" id="a-heat" style="--i:3"><h2 id="a-heat-h"></h2><div class="body"><div class="heat" id="heat"></div></div></section>
+ <section class="card" id="a-top" style="--i:4"><h2 id="a-top-h"></h2><div class="body"><div class="list" id="top-red"></div></div></section>
+ <section class="card" id="a-queue" style="--i:5"><h2 id="a-queue-h"></h2><div class="body"><div class="list" id="queue"></div></div></section>
+ <section class="card" id="a-events" style="--i:6"><h2 id="a-events-h"></h2><div class="body"><div class="ticker" id="events"></div></div></section>
+ <section class="card" id="a-api" style="--i:7"><h2 id="a-api-h"></h2><div class="body"><div class="gauge" id="gauge"></div><div class="mut" id="api-note" style="text-align:center"></div></div></section>
+</main>
+<main class="screen" id="s-fleet" aria-labelledby="h-title" hidden>
+ <section class="card" id="f-sum" style="--i:0"><h2 id="f-sum-h"></h2><div class="body"><div class="fleet" id="f-fleet"></div></div></section>
+ <section class="card" id="f-grp" style="--i:1"><h2 id="f-grp-h"></h2><div class="body"><div class="fgroups" id="f-groups"></div></div></section>
+</main>
+<main class="screen" id="s-now" aria-labelledby="h-title" hidden>
+ <section class="card" id="n-run" style="--i:0"><h2 id="n-run-h"></h2><div class="body"><div class="list" id="n-run-l"></div></div></section>
+ <section class="card" id="n-queue" style="--i:1"><h2 id="n-queue-h"></h2><div class="body"><div class="list" id="n-queue-l"></div></div></section>
+ <section class="card" id="n-fail" style="--i:2"><h2 id="n-fail-h"></h2><div class="body"><div class="list" id="n-fail-l"></div></div></section>
+ <section class="card" id="n-appr" style="--i:3"><h2 id="n-appr-h"></h2><div class="body"><div class="list" id="n-appr-l"></div></div></section>
+ <section class="card" id="n-merge" style="--i:4"><h2 id="n-merge-h"></h2><div class="body"><div class="list" id="n-merge-l"></div></div></section>
+ <section class="card" id="n-tl" style="--i:5"><h2 id="n-tl-h"></h2><div class="body"><div class="timeline" id="timeline"></div></div></section>
+</main>
+<main class="screen" id="s-sentinels" aria-labelledby="h-title" hidden>
+ <div id="c-side"><section class="card" id="c-radar" style="--i:0"><h2 id="c-radar-h"></h2><div class="body"><div class="radar" id="radar"></div></div></section><section class="card" id="c-alerts" style="--i:1"><h2 id="c-alerts-h"></h2><div class="body"><div class="bars" id="c-bars"></div></div></section></div>
+ <div class="sen-grid" id="c-cards"></div>
+</main>
+
+<div class="foot"><img class="orglogo" id="lg-bl" alt="" hidden><span id="f-left"></span><span id="f-right"></span><img class="orglogo" id="lg-br" alt="" hidden></div>
+</div></div>
+<button type="button" class="kiosk" id="fs"></button>
+<script>
+"use strict";
+const D=/*SCREEN_DATA*/null;
+/* the language of the screen: ?lang= of the address wins; else the one the person chose on the main page (the same key, `am-lang`, of the same browser store); else the one of the monitor, which is already
+   embedded. A chosen language that is not the embedded one reloads the page ONCE with ?lang= (the other parameters stay, so ?rotate= keeps turning), before anything is drawn: there is no flash of the other language */
+var LANG_RELOAD=false;
+try{const q=new URLSearchParams(location.search);if(!q.has("lang")){const l=localStorage.getItem("am-lang");if(l&&/^[a-z]{2}$/.test(l)&&l!==D.lang){q.set("lang",l);LANG_RELOAD=true;location.replace(location.pathname+"?"+q.toString()+location.hash)}}}catch(e){}
+(function(){
+if(LANG_RELOAD)return;
+const P=D.params,S=D.settings,KINDS=D.kinds,root=document.documentElement,body=document.body;
+const T=(k,v)=>{let s=D.texts[k];if(s===undefined)s=k;if(v)for(const x in v)s=s.split("{"+x+"}").join(String(v[x]));return s};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const num=v=>typeof v==="number"&&isFinite(v)?v:0;
+document.documentElement.lang=D.html_lang;
+/* the theme: ?theme= for the whole window, else the one the settings give to each screen (its own, the one of all the screens, the one chosen for the whole product); `auto` follows the computer */
+const THEME_OF=k=>P.theme_locked?P.theme:((D.themes||{})[k]||P.theme);
+function applyTheme(name){
+  let t=name||"dark";
+  if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";
+  root.dataset.theme=t;
+  if(t==="light"||t==="dark"||t==="contrast")delete root.dataset.studio;else root.dataset.studio="1";
+}
+applyTheme(THEME_OF(D.screen));
+root.dataset.density=P.density;root.style.setProperty("--k",P.scale);root.style.setProperty("--minpx",String(S.min_font_px||12));root.style.setProperty("--safe",String(P.safe||0));
+/* the logo of the organization: one image, in the corner and on the screens the settings say */
+const LG=D.logo,LG_IDS={"top-left":"lg-tl","top-right":"lg-tr","bottom-left":"lg-bl","bottom-right":"lg-br"};
+const LOGO_LOST=0.15;      /* the share of the logo that may be lost against the screen before it gets a plate */
+function logoPlate(img){
+  /* how much of the logo is too close to the colour of the screen to be read: its pixels are compared, at a small size, with the background of the page */
+  try{
+    const bg=getComputedStyle(document.documentElement).backgroundColor.match(/\d+(\.\d+)?/g)||[],lum=(r,g,b)=>(0.2126*r+0.7152*g+0.0722*b)/255;
+    if(bg.length<3)return;
+    const back=lum(+bg[0],+bg[1],+bg[2]),w=96,h=Math.max(8,Math.min(96,Math.round(w*(img.naturalHeight||64)/(img.naturalWidth||160))));
+    const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d");cx.drawImage(img,0,0,w,h);
+    const px=cx.getImageData(0,0,w,h).data;let ink=0,lost=0;
+    for(let i=0;i<px.length;i+=4){if(px[i+3]<100)continue;ink++;if(Math.abs(lum(px[i],px[i+1],px[i+2])-back)<0.22)lost++}
+    img.dataset.plate=ink>0&&lost/ink>=LOGO_LOST?(back>0.5?"dark":"light"):"";
+    if(!img.dataset.plate)delete img.dataset.plate;
+  }catch(e){delete img.dataset.plate}
+}
+function logoPaint(kind){
+  document.querySelectorAll(".orglogo").forEach(e=>{e.hidden=true});
+  if(!LG||!LG.show||!LG.show[kind])return;
+  const img=$(LG_IDS[LG.corner]||"lg-tr");if(!img)return;
+  if(!img.getAttribute("src")){img.addEventListener("error",()=>{img.hidden=true;const n=(+img.dataset.tries||0)+1;if(n<=2){img.dataset.tries=n;setTimeout(()=>{img.setAttribute("src",LG.url+"&r="+n);img.hidden=false},1500*n)}});      /* a first request that fails (the monitor still starting) is asked again, twice at most, before the logo stays hidden */img.addEventListener("load",()=>logoPlate(img));img.setAttribute("src",LG.url)}
+  else if(img.complete)logoPlate(img);
+  img.style.setProperty("--lw",LG.max_width);img.style.setProperty("--lh",LG.max_height);img.hidden=false;
+}
+if(!P.blink)body.classList.add("noblink");
+const RENDER={};
+const STATE={kind:D.screen,data:null,fails:0,timer:0,tickAt:0,got:0,prevRed:new Set(),first:true,redSince:new Map(),lastSound:{},sq:[],sqAt:0,al:null,offSound:false};
+/* ---------- formatting ---------- */
+function dur(sec){
+  if(sec==null||!isFinite(sec))return "–";
+  sec=Math.max(0,Math.round(sec));
+  const u=[["d",86400],["h",3600],["m",60],["s",1]];
+  for(let i=0;i<u.length;i++){
+    const [n,len]=u[i];
+    if(sec<len&&i<u.length-1)continue;
+    const q=Math.floor(sec/len),rest=sec-q*len;
+    let out=q+" "+T("ui.scr_u_"+n);
+    if(i<u.length-1&&rest>=u[i+1][1])out+=" "+Math.floor(rest/u[i+1][1])+" "+T("ui.scr_u_"+u[i+1][0]);
+    return out;
+  }
+  return "0 "+T("ui.scr_u_s");
+}
+const ago=sec=>T("ui.scr_ago",{dur:dur(sec)});
+const pct=(a,b)=>b>0?Math.max(0,Math.min(1,a/b)):0;
+function tween(el,to,fmt){
+  const from=el._v==null?0:el._v;el._v=to;fmt=fmt||(x=>String(Math.round(x)));
+  if(reduce||from===to){el.textContent=fmt(to);return}
+  const t0=performance.now(),span=650;
+  cancelAnimationFrame(el._raf);
+  const step=now=>{const k=Math.min(1,(now-t0)/span),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)el._raf=requestAnimationFrame(step);else el.textContent=fmt(to)};
+  el._raf=requestAnimationFrame(step);
+}
+/* ---------- own charts: ring, gauge, area, bars, heat, radar (SVG, no library) ---------- */
+const CIRC=2*Math.PI*42;
+function ring(el,value,color,mid,sub){
+  if(!el.firstChild){el.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42" stroke-dasharray="'+CIRC+'" stroke-dashoffset="'+CIRC+'"/></svg><div class="mid2"><b></b><span></span></div>'}
+  const arc=el.querySelector(".arc");arc.style.stroke=color;
+  const set=()=>{arc.style.strokeDashoffset=String(CIRC*(1-(value==null?0:value)))};
+  if(el._drawn)set();else{el._drawn=true;requestAnimationFrame(()=>requestAnimationFrame(set))}
+  const b=el.querySelector("b");if(typeof mid==="number")tween(b,mid);else b.textContent=mid==null?"–":mid;
+  el.querySelector("span").textContent=sub||"";
+}
+function areaSvg(series,keys,colors,w,h){
+  /* stacked area of the keys (the first is at the bottom); viewBox is 0..w, 0..h and stretches to the box */
+  const n=series.length;if(n<2)return "";
+  const tot=series.map(p=>keys.reduce((a,k)=>a+num(p[k]),0)),max=Math.max(1,...tot);
+  const x=i=>(i/(n-1)*w).toFixed(2),y=v=>(h-4-(v/max)*(h-10)).toFixed(2);
+  let out='<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img" aria-label="'+esc(T("ui.scr_chart_aria",{n:n}))+'">';
+  for(let g=1;g<4;g++)out+='<line x1="0" x2="'+w+'" y1="'+(h*g/4).toFixed(1)+'" y2="'+(h*g/4).toFixed(1)+'" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+  const base=series.map(()=>0);
+  keys.forEach((k,ki)=>{
+    const top=series.map((p,i)=>base[i]+num(p[k]));
+    const up=top.map((v,i)=>x(i)+","+y(v)).join(" L"),dn=base.map((v,i)=>x(n-1-i)+","+y(base[n-1-i])).join(" L");
+    out+='<path d="M'+up+" L"+dn+' Z" fill="'+colors[ki]+'" fill-opacity=".28" stroke="none"/>';
+    if(ki===0)out+='<path class="line area" d="M'+up+'" fill="none" stroke="'+colors[ki]+'" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="--len:'+(w*4)+'"/>';
+    top.forEach((v,i)=>{base[i]=v});
+  });
+  return out+"</svg>";
+}
+function gaugeSvg(el,frac,color,text,sub){
+  if(!el.firstChild){el.innerHTML='<svg viewBox="0 0 100 58" aria-hidden="true"><path class="trk" d="M10 52 A40 40 0 0 1 90 52"/><path class="arc" d="M10 52 A40 40 0 0 1 90 52" stroke-dasharray="126" stroke-dashoffset="126"/></svg><div class="mid2"><b></b><div class="mut"></div></div>'}
+  const arc=el.querySelector(".arc");arc.style.stroke=color;
+  const set=()=>{arc.style.strokeDashoffset=String(126*(1-(frac==null?0:frac)))};
+  if(el._drawn)set();else{el._drawn=true;requestAnimationFrame(()=>requestAnimationFrame(set))}
+  const b=el.querySelector("b");if(typeof text==="number")tween(b,text,v=>Math.round(v).toLocaleString(D.locale));else b.textContent=text;
+  el.querySelector(".mid2 .mut").textContent=sub||"";
+}
+function fit(list,keep,extra){
+  /* a list shows only the rows that fit its box: nothing is cut in half and nothing scrolls; what does not fit is told in a last line, "+N more" (`keep` = how many first children are never hidden; `extra` = rows the server already left out, they count in the "+N more" even when every row sent fits) */
+  if(!list)return;
+  list.querySelectorAll(":scope>.more").forEach(m=>m.remove());
+  const rows=[...list.children];rows.forEach(c=>{c.hidden=false});
+  const first=keep||0,over=()=>list.scrollHeight>list.clientHeight+1;
+  let hid=0;
+  const hideLast=()=>{for(let i=rows.length-1;i>=first;i--)if(!rows[i].hidden){rows[i].hidden=true;hid++;return true}return false};
+  while(over()&&hideLast());
+  const left=Math.max(0,Math.floor(Number(extra))||0);
+  if(hid>0||left>0){
+    const m=document.createElement("div");m.className="more";list.appendChild(m);
+    const say=()=>{m.textContent=T("ui.scr_more",{n:hid+left})};say();
+    while(over()&&hideLast())say();
+  }
+}
+/* a figure that is wider than the box it stands in gets a smaller type (never below `floor` rem) instead of leaving the box; `room` is the width it may take */
+function fitFont(el,room,floor){
+  if(!el)return;el.style.fontSize="";
+  const rg=document.createRange();rg.selectNodeContents(el);const w=rg.getBoundingClientRect().width,rootPx=parseFloat(getComputedStyle(root).fontSize)||16;
+  if(!(w>room)||!(room>0))return;
+  const cur=parseFloat(getComputedStyle(el).fontSize)/rootPx,next=Math.max(floor||1,cur*room/w*0.98);
+  el.style.fontSize=next.toFixed(3)+"rem";
+}
+function fitFigures(){
+  document.querySelectorAll(".tile .big").forEach(e=>{if(e.offsetParent)fitFont(e,e.parentElement.clientWidth-parseFloat(getComputedStyle(e.parentElement).paddingLeft)*2,1)});
+  document.querySelectorAll(".sen .num").forEach(e=>{if(e.offsetParent)fitFont(e,e.parentElement.clientWidth-parseFloat(getComputedStyle(e.parentElement).paddingLeft)*2,1.2)});
+  document.querySelectorAll(".ring .mid2 b").forEach(e=>{if(e.offsetParent)fitFont(e,e.closest(".ring").clientWidth*.6,1)});
+  document.querySelectorAll(".gauge .mid2 b").forEach(e=>{if(e.offsetParent)fitFont(e,e.closest(".gauge").clientWidth*.5,1)});
+  document.querySelectorAll("#queue .row b").forEach(e=>{if(e.offsetParent)fitFont(e,e.closest(".row").clientWidth*.4,1)});
+}
+const lampHtml=l=>'<span class="ico lamp l-'+esc(l)+' '+esc(l)+'" aria-hidden="true"></span>';
+const levelWord=l=>T("ui.lv_"+l);
+/* ---------- the common frame ---------- */
+const titles={overview:"ui.scr_title_overview",fleet:"ui.scr_title_fleet",now:"ui.scr_title_now",sentinels:"ui.scr_title_sentinels"};
+function frame(){
+  const k=STATE.kind;
+  $("h-title").textContent=T(titles[k]);
+  $("h-tag").textContent=T("ui.scr_monitor",{n:P.monitor})+(P.repo?" · "+P.repo:"");
+  document.title=T(titles[k])+" - GitHub Actions Monitor";
+  $("fs").textContent=T("ui.scr_fullscreen");
+  $("h-dots").innerHTML=P.rotate>0?KINDS.map(x=>'<i class="'+(x===k?"on":"")+'"></i>').join(""):"";
+  $("f-left").textContent="GitHub Actions Monitor "+T("ui.scr_version",{v:D.version});
+}
+function clock(){
+  const d=new Date();
+  $("clock").innerHTML=esc(d.toLocaleTimeString(D.locale,{hour:"2-digit",minute:"2-digit",second:"2-digit"}))+"<small>"+esc(d.toLocaleDateString(D.locale,{weekday:"long",day:"numeric",month:"long"}))+"</small>";
+  nightDim(d);idleDim();
+}
+/* nothing has changed for screens.idle_dim_minutes and nothing is red: the screen rests (it wakes with the next change) */
+function idleDim(){
+  const m=S.idle_dim_minutes;
+  body.classList.toggle("idle",!!m&&STATE.prevRed.size===0&&Date.now()-LIFE.changedAt>m*60000);
+}
+function nightDim(d){
+  if(!S.night_dim){body.classList.remove("dim");return}
+  const h=d.getHours(),a=S.night_dim_from_hour,b=S.night_dim_to_hour;
+  const inside=a===b?false:(a<b?(h>=a&&h<b):(h>=a||h<b));
+  body.classList.toggle("dim",inside);
+}
+function burnIn(){
+  if(!S.burn_in_protection)return;
+  const r=()=>(Math.random()*2-1).toFixed(2);
+  const move=()=>{$("stage").style.setProperty("--sx",r());$("stage").style.setProperty("--sy",r())};
+  move();setInterval(move,60000);
+}
+function banner(kind,text){
+  const b=$("banner");
+  if(!text){b.hidden=true;b.textContent="";body.classList.remove("offline");return}
+  b.hidden=false;b.className=kind==="warn"?"warn":"";b.textContent=text;
+  body.classList.toggle("offline",kind!=="warn");
+}
+/*SOUNDS-BEGIN*/
+/* the sounds of the monitor, one per kind of event, made with the Web Audio API (no audio file): the page and the wall screens carry this same block (a test keeps the two copies equal).
+   A note is [Hz, start (s), length (s), Hz at the end (a slide)]. The themes change the colour (wave, attack, release, pitch), never the rhythm, so a kind is the same pattern in every theme. */
+/*SND-LIBRARY-BEGIN*/
+const SND_LIBRARY={
+ "red":{"w":"sine","n":[[880,0,0.15],[1175,0.22,0.15]]},
+ "sentinel":{"w":"triangle","n":[[330,0,0.14],[330,0.2,0.14],[330,0.4,0.14]]},
+ "stuck":{"w":"sine","n":[[740,0,0.7,370]]},
+ "score":{"w":"triangle","n":[[784,0,0.16],[622,0.2,0.16],[466,0.4,0.28]]},
+ "conn":{"w":"sine","n":[[392,0,0.3],[262,0.38,0.4]]},
+ "warning":{"w":"triangle","n":[[660,0,0.16],[660,0.26,0.16]]},
+ "resolved":{"w":"sine","n":[[523,0,0.12],[659,0.14,0.12],[784,0.28,0.25]]},
+ "report":{"w":"triangle","n":[[1047,0,0.12],[784,0.16,0.3]]},
+ "lesson":{"w":"sine","n":[[1319,0,0.08],[1568,0.1,0.08],[1976,0.2,0.16]]},
+ "info":{"w":"sine","n":[[988,0,0.22]]},
+ "live":{"w":"sine","n":[[392,0,0.12],[523,0.14,0.12],[659,0.28,0.12],[880,0.42,0.22]]},
+ "bell":{"w":"sine","n":[[1319,0,0.5]]},
+ "chime":{"w":"sine","n":[[1047,0,0.12],[1319,0.15,0.3]]},
+ "ding_dong":{"w":"sine","n":[[880,0,0.3],[659,0.38,0.45]]},
+ "doorbell":{"w":"sine","n":[[659,0,0.25],[523,0.3,0.4]]},
+ "ding":{"w":"triangle","n":[[1568,0,0.3]]},
+ "ping_high":{"w":"sine","n":[[2093,0,0.1]]},
+ "ping_low":{"w":"sine","n":[[440,0,0.25]]},
+ "tick_soft":{"w":"triangle","n":[[1760,0,0.03]]},
+ "tock_soft":{"w":"triangle","n":[[1175,0,0.04]]},
+ "double_tick":{"w":"triangle","n":[[1760,0,0.03],[1760,0.12,0.03]]},
+ "tick_tock":{"w":"triangle","n":[[1760,0,0.04],[1175,0.3,0.06]]},
+ "knock":{"w":"triangle","n":[[196,0,0.06],[196,0.14,0.06]]},
+ "knock_three":{"w":"triangle","n":[[196,0,0.06],[196,0.14,0.06],[196,0.28,0.06]]},
+ "blip":{"w":"square","n":[[1500,0,0.06]]},
+ "bloop":{"w":"sine","n":[[320,0,0.1,700]]},
+ "bubble":{"w":"sine","n":[[500,0,0.12,900],[700,0.16,0.1,1100]]},
+ "drop":{"w":"sine","n":[[1200,0,0.18,500]]},
+ "droplet":{"w":"sine","n":[[1500,0,0.07,900],[1100,0.14,0.1,600]]},
+ "arpeggio_up":{"w":"sine","n":[[523,0.0,0.12],[659,0.1,0.12],[784,0.2,0.12],[1047,0.3,0.12]]},
+ "arpeggio_down":{"w":"sine","n":[[1047,0.0,0.12],[784,0.1,0.12],[659,0.2,0.12],[523,0.3,0.12]]},
+ "minor_up":{"w":"triangle","n":[[440,0.0,0.14],[523,0.12,0.14],[659,0.24,0.14]]},
+ "minor_down":{"w":"triangle","n":[[659,0.0,0.14],[523,0.12,0.14],[440,0.24,0.14]]},
+ "fanfare":{"w":"square","n":[[523,0,0.1],[523,0.12,0.1],[523,0.24,0.1],[784,0.38,0.4]]},
+ "level_up":{"w":"square","n":[[392,0.0,0.08],[523,0.08,0.08],[659,0.16,0.08],[784,0.24,0.08],[1047,0.32,0.08]]},
+ "coin":{"w":"square","n":[[988,0,0.07],[1319,0.08,0.35]]},
+ "harp_up":{"w":"sine","n":[[392,0.0,0.2],[494,0.07,0.2],[587,0.14,0.2],[784,0.21,0.2],[988,0.28,0.2],[1175,0.35,0.2]]},
+ "harp_down":{"w":"sine","n":[[1175,0.0,0.2],[988,0.07,0.2],[784,0.14,0.2],[587,0.21,0.2],[494,0.28,0.2],[392,0.35,0.2]]},
+ "marimba":{"w":"triangle","n":[[523,0.0,0.1],[659,0.13,0.1],[523,0.26,0.1],[784,0.39,0.1]]},
+ "xylophone":{"w":"sine","n":[[1047,0.0,0.07],[1319,0.09,0.07],[1568,0.18,0.07],[2093,0.27,0.07]]},
+ "pluck":{"w":"triangle","n":[[330,0,0.1],[247,0.12,0.2]]},
+ "cascade":{"w":"sine","n":[[1568,0.0,0.08],[1319,0.06,0.08],[1047,0.12,0.08],[880,0.18,0.08],[659,0.24,0.08],[523,0.3,0.08]]},
+ "sparkle":{"w":"sine","n":[[1568,0.0,0.05],[2093,0.05,0.05],[1760,0.1,0.05],[2349,0.15,0.05],[2093,0.2,0.05]]},
+ "ascend":{"w":"triangle","n":[[330,0.0,0.1],[392,0.1,0.1],[440,0.2,0.1],[494,0.3,0.1],[587,0.4,0.1]]},
+ "descend":{"w":"triangle","n":[[587,0.0,0.1],[494,0.1,0.1],[440,0.2,0.1],[392,0.3,0.1],[330,0.4,0.1]]},
+ "notify_a":{"w":"sine","n":[[880,0,0.1],[1175,0.12,0.1],[1568,0.24,0.18]]},
+ "notify_b":{"w":"triangle","n":[[1568,0,0.1],[1175,0.12,0.1],[880,0.24,0.18]]},
+ "notify_c":{"w":"sine","n":[[784,0,0.08],[988,0.1,0.08],[784,0.2,0.08],[988,0.3,0.16]]},
+ "sweep_up":{"w":"sine","n":[[300,0,0.45,1400]]},
+ "sweep_down":{"w":"sine","n":[[1400,0,0.45,300]]},
+ "whistle_up":{"w":"sine","n":[[800,0,0.3,1800]]},
+ "whistle_down":{"w":"sine","n":[[1750,0,0.3,800]]},
+ "zap":{"w":"sawtooth","n":[[1800,0,0.18,200]]},
+ "laser":{"w":"square","n":[[2200,0,0.22,300]]},
+ "radar":{"w":"sine","n":[[1000,0,0.08],[1000,0.33,0.08],[1000,0.66,0.08]]},
+ "sonar":{"w":"sine","n":[[700,0,0.9,650]]},
+ "beacon":{"w":"sine","n":[[880,0,0.06],[880,0.25,0.06],[880,0.5,0.06],[880,0.75,0.06]]},
+ "heartbeat":{"w":"sine","n":[[110,0,0.12],[90,0.18,0.16]]},
+ "alarm_fast":{"w":"square","n":[[880,0,0.1],[660,0.14,0.1],[880,0.28,0.1],[660,0.42,0.1]]},
+ "siren":{"w":"sawtooth","n":[[600,0,0.45,1000],[1000,0.45,0.45,600]]},
+ "klaxon":{"w":"sawtooth","n":[[220,0,0.4],[220,0.5,0.4]]},
+ "buzzer":{"w":"square","n":[[150,0,0.4]]},
+ "gong":{"w":"sine","n":[[196,0,0.9]]},
+ "phone":{"w":"square","n":[[1000,0,0.08],[800,0.1,0.08],[1000,0.2,0.08],[800,0.3,0.08]]},
+ "cuckoo":{"w":"sine","n":[[784,0,0.2],[622,0.28,0.3]]}
+};
+/*SND-LIBRARY-END*/
+const SND_PATTERNS=SND_LIBRARY;
+/* a kind of event may sound as another sound of the library (sound.voices, screens.sound_voices): {kind of the settings: name of the library}; the page names four kinds differently (red, score, conn, live) */
+const SND_PAGEKEY={new_red:"red",connection_lost:"conn",score_drop:"score",live_recovered:"live"};
+let SND_VOICES={};
+function setVoices(map){const o={};if(map&&typeof map==="object")Object.keys(map).forEach(k=>{const pk=SND_PAGEKEY[k]||k,n=map[k];if(Object.prototype.hasOwnProperty.call(SND_PATTERNS,pk)&&typeof n==="string"&&Object.prototype.hasOwnProperty.call(SND_PATTERNS,n))o[pk]=n});SND_VOICES=o;return o}
+const SND_THEMES={classic:{w:"",atk:.02,rel:.15,mul:1,gain:1},soft:{w:"sine",atk:.06,rel:.35,mul:.75,gain:.8}};
+let AUDIO=null;
+function audioCtx(){try{if(!AUDIO){const C=window.AudioContext||window.webkitAudioContext;if(C)AUDIO=new C()}if(AUDIO&&AUDIO.state!=="running"&&AUDIO.state!=="closed")AUDIO.resume();return AUDIO}catch(e){return null}}
+/* plays the patterns of the kinds one after the other (a string or a list); false when the browser does not let the page sound yet, so the caller can keep them and try again */
+function playTones(vol,kinds,theme){const c=audioCtx();if(!c||c.state!=="running")return false;
+  const list=Array.isArray(kinds)?kinds:[kinds||"red"],th=SND_THEMES[theme]||SND_THEMES.classic,v=Math.max(0.01,Math.min(1,vol||0.4))*0.5*th.gain;let t=c.currentTime+0.02;
+  list.forEach(k=>{const p=SND_PATTERNS[SND_VOICES[k]||k]||SND_PATTERNS[k]||SND_PATTERNS.red;let end=0;
+    p.n.forEach(([f,d,len,to])=>{const o=c.createOscillator(),g=c.createGain();o.type=th.w||p.w;o.frequency.setValueAtTime(f*th.mul,t+d);if(to)o.frequency.linearRampToValueAtTime(to*th.mul,t+d+len);o.connect(g);g.connect(c.destination);
+      g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(v,t+d+th.atk);g.gain.exponentialRampToValueAtTime(0.0001,t+d+len+th.rel);o.start(t+d);o.stop(t+d+len+th.rel+0.02);end=Math.max(end,d+len+th.rel)});
+    t+=end+0.25});
+  return true}
+/* the ambience (sound.ambient, off by default): two soft low notes that never stop while it is on; a fifth when the fleet is calm, a rougher interval while something is red. It follows the volume of the sound settings
+   at a fraction of it and has no rhythm of its own, so it never hides a pattern. false (and silence) when the browser does not let the page sound yet */
+let AMB=null;
+function ambientStop(){if(!AMB)return;try{AMB.g.gain.exponentialRampToValueAtTime(0.0001,AMB.ctx.currentTime+0.5);AMB.a.stop(AMB.ctx.currentTime+0.6);AMB.b.stop(AMB.ctx.currentTime+0.6)}catch(e){}AMB=null}
+function ambientSet(on,vol,tense){const c=audioCtx();if(!on||!c||c.state!=="running"){ambientStop();return false}
+  const v=Math.max(0.002,Math.min(1,vol||0.1))*0.4,t=c.currentTime;
+  if(!AMB){const g=c.createGain(),a=c.createOscillator(),b=c.createOscillator();a.type="sine";b.type="sine";g.gain.setValueAtTime(0.0001,t);a.connect(g);b.connect(g);g.connect(c.destination);a.start(t);b.start(t);AMB={g:g,a:a,b:b,ctx:c,tense:null}}
+  if(AMB.tense!==!!tense){AMB.tense=!!tense;AMB.a.frequency.setValueAtTime(tense?104:110,t);AMB.b.frequency.setValueAtTime(tense?147:165,t)}
+  AMB.g.gain.exponentialRampToValueAtTime(v,t+1.5);return true}
+/* the tick (sound.tick, off by default): one very short, dry click every `tick_seconds`; sndTickDue says when the next one is due so the page and the wall screens keep the same pace */
+let SND_TICKAT=0;
+function sndTickDue(secs,now){if(!(secs>=1))return false;if(now-SND_TICKAT>=secs*1000-100){SND_TICKAT=now;return true}return false}
+function playTick(vol){const c=audioCtx();if(!c||c.state!=="running")return false;const t=c.currentTime+0.01,o=c.createOscillator(),g=c.createGain(),v=Math.max(0.01,Math.min(1,vol||0.4))*0.18;
+  o.type="square";o.frequency.setValueAtTime(1900,t);o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.025);o.start(t);o.stop(t+0.04);return true}
+/*SOUNDS-END*/
+/* the sounds of the wall are the ones of the page (the block above is the same text): one per kind of event, with the volume, the theme, the switches and the quiet hours of the settings, and only in a window that asks for them (?sound=on) in a monitor that allows them (screens.sound) */
+const SC=Object.assign({enabled:true,theme:"classic",volume:40,cooldown_seconds:30,quiet_enabled:false,quiet_from_hour:22,quiet_to_hour:7,ambient:false,ambient_volume:10,tick:false,tick_seconds:1},D.sound||{});
+setVoices(SC.voices);
+const SND_SW={red:"new_red",conn:"connection_lost",score:"score_drop",live:"live_recovered"};
+function sndQuiet(){if(!SC.quiet_enabled||SC.quiet_from_hour===SC.quiet_to_hour)return false;const h=new Date().getHours(),a=SC.quiet_from_hour,b=SC.quiet_to_hour;return a<b?(h>=a&&h<b):(h>=a||h<b)}
+function beep(kinds){
+  if(!P.sound||SC.enabled===false)return;const now=Date.now();
+  for(const k of kinds||["red"]){if(SC["on_"+(SND_SW[k]||k)]===false||!SND_PATTERNS[k])continue;if(STATE.lastSound[k]&&now-STATE.lastSound[k]<SC.cooldown_seconds*1000)continue;if(!STATE.sq.includes(k))STATE.sq.push(k)}
+  sndDrain();
+}
+/* what waits (the browser may not allow sound yet) plays at the next try: a gesture, or the pump every three seconds; at most three patterns in a burst */
+function sndDrain(){
+  if(!STATE.sq.length||sndQuiet())return;const now=Date.now();if(now<STATE.sqAt)return;
+  const batch=STATE.sq.slice(0,3);if(playTones(SC.volume/100,batch,SC.theme)===false)return;
+  STATE.sqAt=now+1500+(batch.length-1)*1200;batch.forEach(k=>{STATE.lastSound[k]=now});STATE.sq=STATE.sq.slice(batch.length);
+}
+["pointerup","click","touchend","keydown"].forEach(ev=>document.addEventListener(ev,()=>{if(P.sound){audioCtx();sndDrain()}},{capture:true}));
+setInterval(()=>{if(P.sound&&STATE.sq.length)sndDrain()},3000);
+/* the ambience and the tick of the wall (sound.ambient, sound.tick; off by default) only in a window that asks for sound, outside the quiet hours */
+function sndAmbience(){const on=P.sound&&SC.enabled!==false&&SC.ambient===true&&!sndQuiet();try{return ambientSet(on,(SC.ambient_volume==null?10:SC.ambient_volume)/100,STATE.prevRed.size>0)}catch(e){return false}}
+function sndTicks(){if(!(P.sound&&SC.enabled!==false&&SC.tick===true&&!sndQuiet()))return false;if(!sndTickDue(SC.tick_seconds,Date.now()))return false;return playTick(SC.volume/100)}
+setInterval(()=>{sndAmbience()},2000);setInterval(()=>{try{sndTicks()}catch(e){}},1000);
+/* alerts of the sentinels that rise between two looks sound as their level (a serious one, a warning); the first look only remembers */
+function alertSound(al){
+  if(!al||typeof al.by_level!=="object")return;const bl=al.by_level,sv=num(bl.critical)+num(bl.error),wn=num(bl.warning);
+  if(STATE.al){const k=[];if(sv>STATE.al.sv)k.push("sentinel");if(wn>STATE.al.wn)k.push("warning");if(k.length)beep(k)}
+  STATE.al={sv:sv,wn:wn};
+}
+/* failures: a new one flashes once, an old one blinks until it is calm (screens.blink_calm_minutes) and then keeps a fixed halo */
+function failMark(el,key,seconds){
+  if(!el)return;
+  el.classList.add("fail");
+  const calm=S.blink_calm_minutes>0&&seconds!=null&&seconds>S.blink_calm_minutes*60;
+  el.classList.toggle("calm",calm);
+  el.setAttribute("data-fail",key);
+}
+function newFails(keys){
+  const cur=new Set(keys);let isNew=false;
+  if(!STATE.first)for(const k of cur)if(!STATE.prevRed.has(k))isNew=true;
+  const fixed=!STATE.first&&[...STATE.prevRed].some(k=>!cur.has(k));
+  STATE.prevRed=cur;STATE.first=false;
+  return {isNew,fixed};
+}
+function flash(el,cls){if(!el||reduce)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+/* ---------- overview ---------- */
+function renderOverview(d){
+  $("a-score-h").textContent=T("ui.scr_score");$("a-fleet-h").textContent=T("ui.scr_fleet");$("a-trend-h").textContent=T("ui.scr_trend");$("a-heat-h").textContent=T("ui.scr_heat");
+  $("a-top-h").textContent=T("ui.scr_top_red");$("a-queue-h").textContent=T("ui.scr_queue");$("a-events-h").textContent=T("ui.scr_events");$("a-api-h").textContent=T("ui.scr_api");
+  const sc=d.score||{},f=d.fleet||{};
+  const has=sc.state==="scored"&&sc.value!=null;
+  const col=!has?"var(--mut)":sc.value>=80?"var(--ok)":sc.value>=60?"var(--warn)":"var(--bad)";
+  ring($("r-score"),has?sc.value/100:0,col,has?Math.round(sc.value):"–",has?"/ 100":T(sc.state==="off"?"ui.scr_score_off":"ui.scr_score_calibrating"));
+  $("score-letter").textContent=has&&sc.letter?sc.letter:"";$("score-letter").style.color=col;
+  $("score-trend").textContent=has&&sc.trend!=null?(sc.trend>0?"▲ +":sc.trend<0?"▼ ":"= ")+sc.trend:"";
+  /* fleet */
+  const tiles=[["green","t-ok",f.green],["red","t-bad",f.red],["stuck","t-warn",f.stuck],["waiting","t-info",f.waiting]];
+  const fl=$("fleet");
+  if(!fl.firstChild){fl.innerHTML=tiles.map(([k,c])=>'<div class="tile '+c+'" id="ft-'+k+'"><div class="big"></div><div class="lab"><span class="ico lamp l-'+(k==="green"?"ok":k==="red"?"bad":k==="stuck"?"warn":"info")+'" aria-hidden="true"></span><span></span></div></div>').join("")}
+  tiles.forEach(([k,c,v])=>{const t=$("ft-"+k);tween(t.querySelector(".big"),num(v));t.querySelector(".lab span:last-child").textContent=T("ui.scr_"+k)+(k==="green"?" · "+T("ui.scr_of",{n:num(f.total)}):"");});
+  const redTile=$("ft-red");if(num(f.red)>0)failMark(redTile,"fleet-red",null);else{redTile.classList.remove("fail","calm")}
+  /* the map of the fleet by groups: the grouping of the Fleet view; only the name of a group and numbers */
+  const gm=$("gmap"),gr=d.groups;
+  $("a-fleet").classList.toggle("hasmap",!!(gr&&gr.groups&&gr.groups.length));
+  if(gr&&gr.groups&&gr.groups.length){
+    gm.hidden=false;
+    const gname=g=>gr.by==="state"?T("ui.lv_"+g.key):(g.label||(gr.by==="none"?T("ui.scr_grp_all"):T("ui.scr_grp_nogroup")));
+    gm.innerHTML='<div class="gh">'+esc(T("ui.scr_grp_head",{by:T("ui.scr_grp_"+gr.by)}))+(gr.more?" · "+esc(T("ui.scr_grp_more",{n:gr.more})):"")+"</div>"+gr.groups.filter(g=>!S.hide_healthy||num(g.bad)+num(g.warn)>0).map(g=>{
+      const n=Math.max(1,num(g.repos)),seg=["bad","warn","ok","unknown"].map(s=>'<i class="s-'+s+'" style="width:'+(100*num(g[s])/n)+'%" title="'+esc(T("ui.lv_"+s)+": "+num(g[s]))+'"></i>').join("");
+      return '<div class="g"><span class="gn" title="'+esc(gname(g))+'">'+esc(gname(g))+'</span><span class="gb">'+seg+'</span><span class="gv">'+num(g.repos)+"</span></div>"}).join("");
+    fit(gm,1);
+  }else{gm.hidden=true;gm.textContent=""}
+  /* trend */
+  const lg=$("trend-leg");lg.innerHTML='<span><i style="background:var(--ok)"></i>'+esc(T("ui.scr_runs_ok"))+'</span><span><i style="background:var(--bad)"></i>'+esc(T("ui.scr_runs_bad"))+"</span><span>"+esc(T("ui.scr_h24"))+"</span>";
+  const a24=areaSvg(d.trend24||[],["ok","bad"],["var(--ok)","var(--bad)"],240,80);
+  $("ch24").innerHTML=a24+'<div class="axis"><span>'+esc(T("ui.scr_ago",{dur:"24 "+T("ui.scr_u_h")}))+"</span><span>"+esc(T("ui.scr_now"))+"</span></div>";
+  $("ch7-h").textContent=T("ui.scr_d7");
+  $("ch7").innerHTML=areaSvg(d.trend7d||[],["ok","bad"],["var(--ok)","var(--bad)"],120,80)+'<div class="axis"><span>'+esc(T("ui.scr_ago",{dur:"7 "+T("ui.scr_u_d")}))+"</span><span>"+esc(T("ui.scr_now"))+"</span></div>";
+  /* heat */
+  const heat=$("heat");
+  heat.innerHTML=(d.heat||[]).filter(r=>!S.hide_healthy||r.red||r.cells.some(c=>c>=2)).map(r=>'<div class="hr'+(r.red?" red":"")+'"><div class="hn" title="'+esc(r.repo)+'">'+(r.red?'<span class="ico lamp l-bad" aria-hidden="true"></span>':"")+esc(r.repo)+"</div>"+r.cells.map(c=>'<div class="c c'+c+'"></div>').join("")+"</div>").join("")||'<div class="empty">'+esc(T("ui.scr_none"))+"</div>";
+  fit(heat);
+  /* top red */
+  const tr=$("top-red"),top=d.top_red||[];
+  tr.innerHTML=top.length?top.map((r,i)=>'<div class="failrow" id="tr-'+i+'"><span class="ico lamp l-bad bad" aria-hidden="true"></span><span class="nm" title="'+esc(r.repo+" "+r.workflow)+'"><b>'+esc(r.repo)+"</b> "+esc(r.workflow)+'</span><span class="v">'+esc(r.seconds==null?"–":dur(r.seconds))+"</span></div>").join(""):'<div class="empty"><span class="ico lamp l-ok ok" aria-hidden="true"></span>'+esc(T("ui.scr_nothing_red"))+"</div>";
+  top.forEach((r,i)=>failMark($("tr-"+i),"top:"+r.repo+":"+r.workflow,r.seconds));
+  fit(tr);
+  /* queue */
+  const q=d.queue||{};
+  $("queue").innerHTML=[["ui.scr_running",q.running,"info"],["ui.scr_queued",q.queued,"warn"],["ui.scr_approval",q.approval,"warn"],["ui.scr_min24",q.minutes24,"ok"],["ui.scr_min7",q.minutes7d,"mut"]].map(([k,v,c])=>'<div class="row"><span class="nm" title="'+esc(T(k))+'">'+esc(T(k))+'</span><b class="'+c+'" style="font-size:1.6rem;font-variant-numeric:tabular-nums">'+esc(num(v).toLocaleString(D.locale))+"</b></div>").join("");
+  fit($("queue"));
+  /* events */
+  const ev=d.events||[];
+  $("events").innerHTML=ev.length?ev.map(e=>'<div class="ev">'+lampHtml(e.kind==="ok"?"ok":e.kind==="bad"?"bad":e.kind==="skip"?"unknown":"info")+'<span class="nm" title="'+esc(e.repo+" "+e.workflow)+'"><b>'+esc(e.repo)+"</b> "+esc(e.workflow)+'</span><span class="'+(e.kind==="bad"?"bad":"mut")+'">'+esc(T("ui.scr_ev_"+e.kind))+'</span><span class="v">'+esc(ago(e.ago))+"</span></div>").join(""):'<div class="empty">'+esc(T("ui.scr_none"))+"</div>";
+  fit($("events"));
+  /* api */
+  const api=(d.meta||{}).api||{};
+  const frac=api.limit>0&&api.remaining!=null?api.remaining/api.limit:null;
+  gaugeSvg($("gauge"),frac,api.low?"var(--bad)":frac!=null&&frac<.3?"var(--warn)":"var(--cy)",api.remaining==null?"–":num(api.remaining),api.limit?"/ "+num(api.limit).toLocaleString(D.locale):"");
+  $("api-note").textContent=api.reset_seconds!=null?T("ui.scr_api_reset",{dur:dur(api.reset_seconds)}):"";
+  const al=d.alerts||{};
+  $("f-right").textContent=T("ui.scr_alerts_open",{n:num(al.total)});
+  return [...(top.map(r=>"top:"+r.repo+":"+r.workflow)),...(num(f.red)>0?["fleet-red"]:[])];
+}
+/* ---------- fleet ---------- */
+function renderFleet(d){
+  $("f-sum-h").textContent=T("ui.scr_fleet");$("f-grp-h").textContent=T("ui.scr_fleet_groups");
+  const f=d.fleet||{},tl=[["green","t-ok",f.green],["red","t-bad",f.red],["stuck","t-warn",f.stuck],["waiting","t-info",f.waiting]],fl=$("f-fleet");
+  if(!fl.firstChild){fl.innerHTML=tl.map(([k,c])=>'<div class="tile '+c+'" id="ff-'+k+'"><div class="big"></div><div class="lab"><span class="ico lamp l-'+(k==="green"?"ok":k==="red"?"bad":k==="stuck"?"warn":"info")+'" aria-hidden="true"></span><span></span></div></div>').join("")}
+  tl.forEach(([k,c,v])=>{const e=$("ff-"+k);tween(e.querySelector(".big"),num(v));e.querySelector(".lab span:last-child").textContent=T("ui.scr_"+k)+(k==="green"?" · "+T("ui.scr_of",{n:num(f.total)}):"")});
+  const redTile=$("ff-red");if(num(f.red)>0)failMark(redTile,"fleet-red",null);else redTile.classList.remove("fail","calm");
+  const box=$("f-groups"),gs=d.groups;
+  if(!gs||!gs.length){box.innerHTML='<div class="empty">'+esc(T("ui.scr_none"))+"</div>";return num(f.red)>0?["fleet-red"]:[]}
+  const gname=g=>d.by==="state"?T("ui.lv_"+g.key):(g.label||(d.by==="none"?T("ui.scr_grp_all"):T("ui.scr_grp_nogroup")));
+  const keys=num(f.red)>0?["fleet-red"]:[];
+  box.innerHTML=gs.map((g,gi)=>{
+    const tiles=(g.tiles||[]).filter(x=>!S.hide_healthy||x.state!=="ok").map(x=>{
+      if(x.state==="ok")return '<i class="ft" title="'+esc(x.name)+'"></i>';
+      if(x.state==="bad")keys.push("fleet:"+x.name);
+      return '<span class="tn s-'+esc(x.state)+'" title="'+esc(x.name+" · "+T("ui.lv_"+x.state))+'">'+esc(x.name)+"</span>"}).join("");
+    return '<div class="fg" id="fg-'+gi+'"><div class="gh"><b title="'+esc(gname(g))+'">'+esc(gname(g))+"</b><span>"+num(g.repos)+" · "+num(g.bad)+" "+esc(T("ui.lv_bad"))+(num(g.warn)?" · "+num(g.warn)+" "+esc(T("ui.lv_warn")):"")+'</span></div><div class="tiles">'+tiles+"</div></div>"}).join("")
+    +(d.more_groups?'<div class="more">'+esc(T("ui.scr_grp_more",{n:d.more_groups}))+"</div>":"");
+  box.querySelectorAll(".tiles").forEach((l,i)=>fit(l,0,num(gs[i]&&gs[i].hidden)));
+  gs.forEach((g,gi)=>{if(num(g.bad)>0)failMark($("fg-"+gi),"fg:"+g.key,null)});
+  return keys;
+}
+/* ---------- life: what changed between two looks flashes where it changed, a new red sends a wave, and a few chips say it for a few seconds ---------- */
+const LIFE={prev:{},timer:0,changedAt:Date.now()};
+function lifeMetrics(kind,d){
+  const m={},put=(k,v,label,el,bad)=>{if(typeof v==="number"&&isFinite(v))m[k]={v:v,label:label,el:el,bad:!!bad}};
+  if(kind==="overview"||kind==="fleet"){
+    const f=d.fleet||{},pre=kind==="fleet"?"ff-":"ft-";
+    put("green",f.green,"ui.scr_green",pre+"green");put("red",f.red,"ui.scr_red",pre+"red",true);put("stuck",f.stuck,"ui.scr_stuck",pre+"stuck",true);put("waiting",f.waiting,"ui.scr_waiting",pre+"waiting");
+    if(kind==="overview"){const q=d.queue||{},sc=d.score||{};put("running",q.running,"ui.scr_running","queue");put("queued",q.queued,"ui.scr_queued","queue");put("score",sc.state==="scored"?sc.value:null,"ui.scr_score","r-score");put("alerts",(d.alerts||{}).total,"ui.scr_sen_alerts","f-right")}
+    else (d.groups||[]).forEach((g,gi)=>put("g:"+g.key,g.bad,"ui.scr_red","fg-"+gi,true));
+  }else if(kind==="now"){
+    const t=d.totals||{};
+    put("running",t.running,"ui.scr_now_running","n-run-h");put("queued",t.queued,"ui.scr_queued","n-queue-h");put("approval",t.approval,"ui.scr_approval","n-appr-h");put("failures",t.failures,"ui.scr_red","n-fail-h",true);
+  }else if(kind==="sentinels"&&d.enabled){
+    (d.cards||[]).forEach(c=>put("c:"+c.id,c.open,"ui."+c.id,"sc-"+c.id,c.level==="bad"));
+  }
+  return m;
+}
+function wave(el){
+  if(reduce||!P.blink||!el)return;
+  el.classList.add("wavehost");const w=document.createElement("i");w.className="wavefx";el.appendChild(w);setTimeout(()=>w.remove(),1500);
+}
+function glance(items){
+  const box=$("glance");if(!box)return;
+  if(!items.length||!(S.glance_seconds>0)){return}
+  items.sort((a,b)=>(b.bad&&b.delta>0)-(a.bad&&a.delta>0)||Math.abs(b.delta)-Math.abs(a.delta));
+  const shown=items.slice(0,3),rest=items.length-shown.length;
+  box.innerHTML=shown.map(i=>'<span class="'+((i.bad?i.delta>0:false)?"up":(i.bad?"down":""))+'">'+esc(T(i.label))+" "+(i.delta>0?"+":"−")+Math.abs(Math.round(i.delta*10)/10)+"</span>").join("")+(rest>0?"<span>"+esc(T("ui.scr_more",{n:rest}))+"</span>":"");
+  box.hidden=false;clearTimeout(LIFE.timer);LIFE.timer=setTimeout(()=>{box.hidden=true;box.textContent=""},S.glance_seconds*1000);
+}
+function life(kind,d){
+  const m=lifeMetrics(kind,d),prev=LIFE.prev[kind];LIFE.prev[kind]=m;
+  if(!prev)return;      /* the first look of a screen only remembers */
+  const items=[];
+  Object.keys(m).forEach(k=>{
+    if(!prev[k]||prev[k].v===m[k].v)return;
+    const delta=m[k].v-prev[k].v;LIFE.changedAt=Date.now();items.push({label:m[k].label,delta:delta,bad:m[k].bad});
+    if(S.life){const el=$(m[k].el);if(el){flash(el,"changed");if(m[k].bad&&delta>0)wave(el);else flash(el,"trail")}}
+  });
+  glance(items);
+}
+/* ---------- now ---------- */
+function runRow(r){
+  const prog=r.progress!=null?'<div class="bar"><i style="width:0" data-w="'+Math.round(r.progress*100)+'"></i></div>':'<div class="bar ind"><i></i></div>';
+  return '<div class="rowbar'+(r.stuck?" stuck":"")+'"><div class="top"><span class="nm" title="'+esc(r.repo+" "+r.workflow)+'">'+esc(r.repo)+" "+'<span class="mut" style="font-weight:400">'+esc(r.workflow)+'</span></span>'+(r.stuck?'<span class="chip warn">'+esc(T("ui.scr_stuck_tag"))+"</span>":"")+(r.event?'<span class="chip">'+esc(r.event)+"</span>":"")+'<span class="v">'+esc(dur(r.seconds))+(r.progress!=null?" · "+Math.round(r.progress*100)+" %":"")+"</span></div>"+prog+"</div>";
+}
+function setBars(root){requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll(".bar i[data-w]").forEach(i=>{i.style.width=i.dataset.w+"%"})))}
+function listOrEmpty(el,rows,html,emptyKey){el.innerHTML=rows.length?rows.map(html).join(""):'<div class="empty">'+esc(T(emptyKey))+"</div>";fit(el)}
+function renderNow(d){
+  const t=d.totals||{};
+  $("n-run-h").textContent=T("ui.scr_now_running")+" · "+num(t.running);$("n-queue-h").textContent=T("ui.scr_now_queue")+" · "+num(t.queued);$("n-fail-h").textContent=T("ui.scr_now_failures")+" · "+num(t.failures);
+  $("n-appr-h").textContent=T("ui.scr_now_approval")+" · "+num(t.approval);$("n-merge-h").textContent=T("ui.scr_now_merges");$("n-tl-h").textContent=T("ui.scr_now_timeline");
+  const run=$("n-run-l");listOrEmpty(run,d.running||[],runRow,"ui.scr_idle_now");setBars(run);
+  listOrEmpty($("n-queue-l"),d.queued||[],r=>'<div class="row">'+lampHtml("warn")+'<span class="nm" title="'+esc(r.repo+" "+r.workflow)+'"><b>'+esc(r.repo)+"</b> "+esc(r.workflow)+'</span><span class="v">'+esc(dur(r.seconds))+"</span></div>","ui.scr_none");
+  listOrEmpty($("n-appr-l"),d.approval||[],r=>'<div class="row">'+lampHtml("warn")+'<span class="nm" title="'+esc(r.repo)+'"><b>'+esc(r.repo)+'</b></span><span class="v">'+esc(r.ago==null?"":ago(r.ago))+"</span></div>","ui.scr_none");
+  const fl=d.failures||[];
+  listOrEmpty($("n-fail-l"),fl,(r,i)=>'<div class="failrow" id="nf-'+i+'"><span class="ico lamp l-bad bad" aria-hidden="true"></span><span class="nm" title="'+esc(r.repo+" "+r.workflow)+'"><b>'+esc(r.repo)+"</b> "+esc(r.workflow)+(r.attempt>1?' <span class="chip">'+esc(T("ui.scr_attempt",{n:r.attempt}))+"</span>":"")+'</span><span class="v">'+esc(ago(r.ago))+"</span></div>","ui.scr_nothing_red");
+  fl.forEach((r,i)=>failMark($("nf-"+i),"fail:"+r.repo+":"+r.workflow+":"+Math.floor(r.ago/60),r.ago));
+  /* merges, releases and what comes next */
+  const mg=d.merges||[],nx=d.next_releases||[],pd=d.pending_sign||[];
+  const rows=[...mg.map(m=>'<div class="row">'+lampHtml("ok")+'<span class="nm" title="'+esc(m.repo)+'"><b>'+esc(m.repo)+'</b></span><span class="chip'+(m.release?" ok":"")+'">'+esc(T(m.release?"ui.scr_release":"ui.scr_merge"))+'</span><span class="v">'+esc(m.ago==null?"":ago(m.ago))+"</span></div>"),
+    ...nx.map(m=>'<div class="row">'+lampHtml("info")+'<span class="nm" title="'+esc(m.repo+" "+T("ui.scr_next"))+'"><b>'+esc(m.repo)+'</b> <span class="mut">'+esc(T("ui.scr_next"))+'</span></span><span class="v">'+esc(T("ui.scr_entries",{n:m.entries}))+"</span></div>"),
+    ...pd.map(m=>'<div class="row">'+lampHtml("warn")+'<span class="nm" title="'+esc(m.repo+" "+T("ui.scr_sign"))+'"><b>'+esc(m.repo)+'</b> <span class="mut">'+esc(T("ui.scr_sign"))+'</span></span><span class="v">'+esc(dur(m.hours*3600))+"</span></div>")];
+  const ml=$("n-merge-l");ml.innerHTML=rows.length?rows.join(""):'<div class="empty">'+esc(T("ui.scr_none"))+"</div>";fit(ml);
+  drawTimeline(d.timeline||[]);
+  $("f-right").textContent="";
+  return fl.map(r=>"fail:"+r.repo+":"+r.workflow+":"+Math.floor(r.ago/60));
+}
+const WINDOW=7200;
+function drawTimeline(items){
+  const tl=$("timeline");
+  let html='<div class="track"></div><div class="now"></div>';
+  [0,1800,3600,5400,7200].forEach(s=>{html+='<div class="tick'+(s===0?" last":"")+'" style="left:'+((1-s/WINDOW)*100)+'%">'+esc(s===0?T("ui.scr_now"):dur(s))+"</div>"});
+  const lane=[0,0,0];
+  items.forEach((e,i)=>{if(e.ago>WINDOW)return;html+='<div class="pt '+esc(e.kind)+'" data-ago="'+e.ago+'" style="left:'+((1-e.ago/WINDOW)*100)+'%;top:'+(18+((i%3)*10))+'%" title="'+esc(e.repo+" "+e.workflow+" "+T("ui.scr_ev_"+e.kind))+'"></div>'});
+  tl.innerHTML=html;STATE.tlAt=Date.now();
+}
+function slideTimeline(){
+  const el=$("timeline");if(!el||STATE.kind!=="now")return;
+  const dt=(Date.now()-(STATE.tlAt||Date.now()))/1000;
+  el.querySelectorAll(".pt").forEach(p=>{const a=num(+p.dataset.ago)+dt;p.style.left=((1-a/WINDOW)*100)+"%";p.hidden=a>WINDOW});
+}
+/* ---------- sentinels ---------- */
+const BLIPS=12;
+function radar(cards,sweepFx){
+  const rg=[16,28,40].map(r=>'<circle class="rg" cx="50" cy="50" r="'+r+'"/>').join("")+'<line class="rg" x1="50" x2="50" y1="6" y2="94"/><line class="rg" x1="6" x2="94" y1="50" y2="50"/>';
+  const wedge='<defs><linearGradient id="swg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--cy)" stop-opacity="0"/><stop offset="1" stop-color="var(--cy)" stop-opacity=".55"/></linearGradient></defs><g class="sweep"><path d="M50 50 L50 6 A44 44 0 0 1 81 19 Z" fill="url(#swg)" transform="rotate(-48 50 50)"/><line x1="50" y1="50" x2="50" y2="6" stroke="var(--cy)" stroke-width=".8" transform="rotate(-3 50 50)"/></g>';
+  let blips="";
+  cards.forEach((c,i)=>{if(c.level!=="bad"&&c.level!=="warn")return;const ang=(i/BLIPS)*360,rad=c.level==="bad"?16+((i*7)%12):28+((i*5)%12),x=50+Math.sin(ang*Math.PI/180)*rad,y=50-Math.cos(ang*Math.PI/180)*rad;blips+='<circle class="blip hot" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="'+(c.level==="bad"?"var(--bad)":"var(--warn)")+'" style="--a:'+ang.toFixed(0)+'"/>'});
+  return '<svg viewBox="0 0 100 100" role="img" aria-label="'+esc(T("ui.scr_sen_radar"))+'">'+rg+wedge+blips+"</svg>";
+}
+function renderSentinels(d){
+  $("c-radar-h").textContent=T("ui.scr_sen_radar");$("c-alerts-h").textContent=T("ui.scr_sen_alerts");
+  const host=$("c-cards");
+  if(!d.enabled){host.innerHTML='<div class="card" style="grid-column:1/-1"><div class="empty">'+esc(T(d.meta&&d.meta.edition==="lite"?"ui.scr_sen_lite":"ui.scr_sen_off"))+"</div></div>";$("radar").innerHTML=radar([]);$("c-bars").innerHTML="";return []}
+  const sw=d.sweep||{},prog=d.loading?0.07:(sw.progress==null?0:sw.progress);
+  const cards=d.cards||[];
+  host.innerHTML=cards.map((c,i)=>{
+    const nm=T("ui."+c.id),dash=2*Math.PI*45;
+    return '<section class="sen s-'+esc(c.level)+'" id="sc-'+esc(c.id)+'" style="--i:'+(i+2)+'" aria-label="'+esc(nm)+'"><div class="hd">'+lampHtml(c.level)+'<b title="'+esc(nm)+'">'+esc(nm)+'</b><span class="mini" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="45"/><circle class="arc" cx="50" cy="50" r="45" stroke-dasharray="'+dash.toFixed(1)+'" stroke-dashoffset="'+(dash*(1-prog)).toFixed(1)+'"/></svg></span></div>'+
+      '<div class="num '+esc(c.level)+'">'+(c.open==null?"–":esc(num(c.open)))+'</div><div class="mut">'+esc(c.open==null?levelWord(c.level):T("ui.scr_sen_open",{n:c.open}))+'</div><div class="mut" style="font-size:.9rem">'+esc(sw.age_seconds==null?"":T("ui.scr_sen_swept",{ago:ago(sw.age_seconds)}))+'</div><div class="meta"><span class="chip '+(c.readable?"ok":"warn")+'">'+esc(T(c.readable?"ui.scr_sen_readable":"ui.scr_sen_unreadable"))+'</span><span class="chip '+esc(c.level)+'">'+esc(levelWord(c.level))+"</span></div></section>";
+  }).join("");
+  cards.forEach(c=>{if(c.level==="bad")failMark($("sc-"+c.id),"sen:"+c.id,null)});
+  $("radar").innerHTML=radar(cards);
+  const al=(d.alerts||{}),bl=al.by_level||{},mx=Math.max(1,...["critical","error","warning","info"].map(k=>num(bl[k])));
+  $("c-bars").innerHTML=["critical","error","warning","info"].map(k=>'<div class="br '+k+'"><span class="nm">'+esc(T("ui.scr_sev_"+k))+'</span><div class="bar"><i style="width:'+Math.round(num(bl[k])/mx*100)+'%"></i></div><span class="v">'+num(bl[k])+"</span></div>").join("");
+  $("f-right").textContent=sw.age_seconds==null?"":T("ui.scr_sen_swept",{ago:ago(sw.age_seconds)});
+  return cards.filter(c=>c.level==="bad").map(c=>"sen:"+c.id);
+}
+RENDER.overview=renderOverview;RENDER.fleet=renderFleet;RENDER.now=renderNow;RENDER.sentinels=renderSentinels;
+/* ---------- loop ---------- */
+function show(kind){
+  KINDS.forEach(k=>{const e=$("s-"+k);if(e)e.hidden=k!==kind});
+  STATE.kind=kind;STATE.first=true;STATE.prevRed=new Set();body.className=body.className.replace(/\bk-\w+/g,"").trim()+" k-"+kind;
+  applyTheme(THEME_OF(kind));logoPaint(kind);
+  frame();
+}
+function paint(d){
+  const keys=(RENDER[STATE.kind]||(()=>[]))(d)||[];
+  observe(STATE.kind,d);life(STATE.kind,d);
+  const r=newFails(keys);
+  if(r.isNew){LIFE.changedAt=Date.now();beep(["red"]);$("stage").classList.remove("fail-new");void $("stage").offsetWidth;if(!reduce&&P.blink)flash($("stage"),"fail-new")}
+  if(r.fixed){flash($("ft-green"),"flash-ok");beep(["resolved"])}
+  alertSound(d.alerts);
+  const m=d.meta||{};
+  if(!m.have_data)banner("warn",T("ui.scr_loading"));
+  else if(m.age_seconds!=null&&m.age_seconds>3*num(m.refresh_seconds||60)+60)banner("warn",T("ui.scr_old",{age:dur(m.age_seconds)}));
+  else if(m.paused)banner("warn",T("ui.scr_paused"));
+  else banner(null);
+  $("stage").style.opacity="";
+  fitFigures();
+  setTimeout(()=>{document.querySelectorAll(".list,.ticker,.heat").forEach(l=>fit(l));fit($("gmap"),1);fitFigures()},400);      /* the type may arrive after the first layout: fit the rows again */
+}
+async function load(){
+  clearTimeout(STATE.timer);
+  if(D.viewer_aware&&document.hidden){STATE.timer=setTimeout(load,30000);return}      /* modes.idle_minutes on: a hidden window does not ask the monitor; it asks again when it is shown */
+  let wait=P.refresh*1000;
+  try{
+    const r=await getData(STATE.kind);
+    if(!r.ok)throw new Error(String(r.status));
+    const d=await r.json();const wasOff=STATE.offSound;STATE.fails=0;STATE.offSound=false;if(wasOff)beep(["live"]);STATE.data=d;STATE.got=Date.now();paint(d);
+    if(P.jump)JUMP_KINDS.forEach(k=>{if(k!==STATE.kind)peek(k)});
+  }catch(e){
+    STATE.fails++;if(!STATE.offSound){STATE.offSound=true;beep(["conn"])}const back=Math.min(60,5*Math.pow(2,STATE.fails-1));wait=back*1000;
+    banner("bad",T("ui.scr_offline")+" · "+T("ui.scr_retry",{n:back}));
+  }
+  STATE.timer=setTimeout(load,wait);
+}
+/* ---------- turning and jumping ----------
+   With screens.mode = rotate this one window turns through the screens every `rotate` seconds. A red that was not there before makes it jump to the screen that shows it ('now' for the workflows that failed,
+   'sentinels' for the panels in red) and stay there `hold` seconds, or until that red is gone if that comes first, and then it goes on turning. A red that was already shown does not make it jump again until it
+   changes or comes back. The first data of a screen is the starting point: what is red when the window opens does not make it jump. */
+const JUMP_KINDS=["now","sentinels"];
+const R={timer:0,holdTimer:0,hold:null,pending:[],shown:{now:new Set(),sentinels:new Set()},seen:{},cur:{now:new Set(),sentinels:new Set()}};
+const nextKind=()=>KINDS[(KINDS.indexOf(STATE.kind)+1)%KINDS.length];
+function goTo(next){
+  if(STATE.moving){setTimeout(()=>goTo(next),600);return}
+  if(next===STATE.kind)return;
+  const cur=$("s-"+STATE.kind);STATE.moving=true;
+  if(history.replaceState)try{history.replaceState(null,"","/screen/"+next+location.search)}catch(e){}
+  const mode=reduce?"none":(S.transition||"fade"),enter=$("s-"+next);
+  const go=()=>{show(next);load();enter.classList.remove("out","slide");if(mode!=="none"){enter.classList.remove("enter");void enter.offsetWidth;enter.classList.add("enter");enter.classList.toggle("slide",mode==="slide");setTimeout(()=>enter.classList.remove("enter","slide"),700)}STATE.moving=false};
+  if(mode==="none"){go()}else{cur.classList.toggle("slide",mode==="slide");cur.classList.add("out");setTimeout(go,500)}
+}
+function schedule(){
+  clearTimeout(R.timer);
+  if(P.rotate<=0)return;
+  R.timer=setTimeout(()=>{if(!R.hold)goTo(nextKind());schedule()},P.rotate*1000);
+}
+function redKeys(kind,d){
+  if(kind==="now")return (d.failures||[]).map(r=>"f:"+r.repo+":"+r.workflow);
+  if(kind==="sentinels"&&d.enabled)return (d.cards||[]).filter(c=>c.level==="bad").map(c=>"s:"+c.id);
+  return [];
+}
+function startHold(kind,keys){
+  R.hold={kind:kind,keys:new Set(keys)};clearTimeout(R.holdTimer);clearTimeout(R.timer);
+  goTo(kind);
+  R.holdTimer=setTimeout(endHold,P.hold*1000);
+}
+function endHold(){
+  clearTimeout(R.holdTimer);R.hold=null;
+  while(R.pending.length){const p=R.pending.shift();if([...p.keys].some(k=>R.cur[p.kind].has(k))){startHold(p.kind,p.keys);return}}
+  schedule();
+}
+function jump(kind,keys){
+  if(!R.hold){startHold(kind,keys);return}
+  if(R.hold.kind===kind){keys.forEach(k=>R.hold.keys.add(k));clearTimeout(R.holdTimer);R.holdTimer=setTimeout(endHold,P.hold*1000)}
+  else R.pending.push({kind:kind,keys:new Set(keys)});
+}
+function observe(kind,d){
+  if(!P.jump||JUMP_KINDS.indexOf(kind)<0)return;
+  const cur=new Set(redKeys(kind,d)),shown=R.shown[kind];
+  R.cur[kind]=cur;
+  shown.forEach(k=>{if(!cur.has(k))shown.delete(k)});
+  const fresh=[...cur].filter(k=>!shown.has(k));
+  if(!R.seen[kind]){R.seen[kind]=true;cur.forEach(k=>shown.add(k));return}
+  if(fresh.length){fresh.forEach(k=>shown.add(k));jump(kind,fresh)}
+  if(R.hold&&R.hold.kind===kind&&![...R.hold.keys].some(k=>cur.has(k)))endHold();
+}
+function getData(kind){return fetch("/api/screens/data?screen="+encodeURIComponent(kind)+"&lang="+encodeURIComponent(D.lang)+(P.repo?"&repo="+encodeURIComponent(P.repo):""),{cache:"no-store"})}
+async function peek(kind){
+  try{const r=await getData(kind);if(r.ok)observe(kind,await r.json())}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&D.viewer_aware&&Date.now()-STATE.got>P.refresh*1000)load()});
+$("fs").addEventListener("click",()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(e){}});
+show(STATE.kind);clock();setInterval(clock,1000);setInterval(slideTimeline,1000);burnIn();schedule();load();
+(function(){/* the monitor was updated or restarted under this page: reload (screens.version_check_seconds, 0 = never; at least 30). Only a valid answer that differs from the first one reloads, so a server that does not answer never makes a loop */const every=Number(S.version_check_seconds)||0;if(every>=30){let base=null;const look=async()=>{try{const r=await fetch("/api/version",{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||typeof j.version!=="string"||typeof j.started!=="number")return;if(base===null){base=j;return}if(j.version!==base.version||j.started!==base.started)location.reload()}catch(e){}};look();setInterval(look,every*1000)}})();
+window.__screens={state:STATE,show:show,paint:paint,observe:observe,turn:R,params:P,theme:applyTheme,schedule:schedule,life:LIFE,goTo:goTo,settings:S};
+})();
+</script>
+</body>
+</html>

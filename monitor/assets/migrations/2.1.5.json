@@ -1,0 +1,543 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "format": 1,
+ "version": "2.1.5",
+ "previous": "2.1.3",
+ "digest": "4181de932d15668eb62a50d4c37b95b2b2dccc8943d9a535cc3be74c56938c9c",
+ "data_schema": 2,
+ "settings": {
+  "added": [
+   {
+    "key": "ai.airgap_hosts",
+    "kind": "names"
+   },
+   {
+    "key": "ai.airgapped",
+    "kind": "bool"
+   },
+   {
+    "key": "ai.assistant.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "ai.assistant.max_context",
+    "kind": "int",
+    "bounds": [
+     500,
+     200000
+    ]
+   },
+   {
+    "key": "ai.assistant.max_tool_calls",
+    "kind": "int",
+    "bounds": [
+     0,
+     20
+    ]
+   },
+   {
+    "key": "ai.assistant.tools",
+    "kind": "names"
+   },
+   {
+    "key": "ai.prompt_log.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "ai.prompt_log.keep",
+    "kind": "int",
+    "bounds": [
+     10,
+     5000
+    ]
+   },
+   {
+    "key": "ai.redact.extra_patterns",
+    "kind": "names"
+   },
+   {
+    "key": "ai.redact.extra_terms",
+    "kind": "names"
+   },
+   {
+    "key": "ai.report_summary.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "ai.similar.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "ai.similar.max",
+    "kind": "int",
+    "bounds": [
+     1,
+     20
+    ]
+   },
+   {
+    "key": "ai.untrusted_text_max",
+    "kind": "int",
+    "bounds": [
+     200,
+     20000
+    ]
+   },
+   {
+    "key": "ai_alerts.briefs.access_log",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "api.experimental_routes",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "cache.etag.revalidate_active",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "cache.etag.skip_stateful",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "cache.negative_ttl_s",
+    "kind": "int",
+    "bounds": [
+     0,
+     3600
+    ],
+    "default": 300
+   },
+   {
+    "key": "ci.stuck.no_runner_check",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "cli.default_format",
+    "kind": "enum",
+    "bounds": [
+     "text",
+     "table",
+     "plain",
+     "json",
+     "ndjson"
+    ],
+    "default": "text"
+   },
+   {
+    "key": "cli.prefer_v1",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "cli.watch.default_interval_seconds",
+    "kind": "int",
+    "bounds": [
+     1,
+     3600
+    ],
+    "default": 5
+   },
+   {
+    "key": "cli.watch.min_interval_seconds",
+    "kind": "int",
+    "bounds": [
+     1,
+     3600
+    ],
+    "default": 2
+   },
+   {
+    "key": "config_check.strict",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "discovery.min_keep_pct",
+    "kind": "int",
+    "bounds": [
+     0,
+     100
+    ]
+   },
+   {
+    "key": "fleet.show_all_active",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "kiosk.enabled",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "kiosk.font_scale_percent",
+    "kind": "int",
+    "bounds": [
+     100,
+     400
+    ],
+    "default": 150
+   },
+   {
+    "key": "kiosk.high_contrast",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "kiosk.rotate_seconds",
+    "kind": "int",
+    "bounds": [
+     5,
+     600
+    ],
+    "default": 30
+   },
+   {
+    "key": "kiosk.rotate_views",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "lint.anonymous_public",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.permissions_top.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "lint.rules.permissions_top.severity",
+    "kind": "enum",
+    "bounds": [
+     "info",
+     "warn",
+     "bad"
+    ]
+   },
+   {
+    "key": "pagination.cursor_pages",
+    "kind": "int",
+    "bounds": [
+     0,
+     20
+    ],
+    "default": 3
+   },
+   {
+    "key": "quota.failover",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "quota.failover_max_age_minutes",
+    "kind": "int",
+    "bounds": [
+     1,
+     1440
+    ],
+    "default": 60
+   },
+   {
+    "key": "runners.model.observed_reads_per_cycle",
+    "kind": "int",
+    "bounds": [
+     0,
+     20
+    ],
+    "default": 0
+   },
+   {
+    "key": "sampling.active_probe",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "savings.webhook_live_per_repo",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "score.source",
+    "kind": "enum",
+    "bounds": [
+     "recent600",
+     "ledger"
+    ]
+   },
+   {
+    "key": "screens.menu",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "screens.menu_max_windows",
+    "kind": "int",
+    "bounds": [
+     1,
+     9
+    ],
+    "default": 4
+   },
+   {
+    "key": "screens.menu_rotate_seconds",
+    "kind": "int",
+    "bounds": [
+     5,
+     300
+    ],
+    "default": 20
+   },
+   {
+    "key": "screens.menu_target",
+    "kind": "enum",
+    "bounds": [
+     "new",
+     "same"
+    ],
+    "default": "new"
+   },
+   {
+    "key": "screens.menu_tv_scale",
+    "kind": "float",
+    "bounds": [
+     0.5,
+     3.0
+    ],
+    "default": 1.5
+   },
+   {
+    "key": "sentinel.surface.checks.commit_state.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "sentinel.surface.checks.commit_state.include_other_apps",
+    "kind": "bool"
+   },
+   {
+    "key": "sentinel.surface.checks.commit_state.include_statuses",
+    "kind": "bool"
+   },
+   {
+    "key": "sentinel.trend_green_pct",
+    "kind": "int",
+    "bounds": [
+     1,
+     100
+    ]
+   },
+   {
+    "key": "sentinel.trend_health",
+    "kind": "int",
+    "bounds": [
+     1,
+     100
+    ]
+   },
+   {
+    "key": "sentinel.trend_quota_pct",
+    "kind": "int",
+    "bounds": [
+     1,
+     100
+    ]
+   },
+   {
+    "key": "sentinel.trend_workflow_marks",
+    "kind": "bool"
+   },
+   {
+    "key": "sentinel.trend_workflow_marks_days",
+    "kind": "int",
+    "bounds": [
+     1,
+     90
+    ]
+   },
+   {
+    "key": "sentinel.trend_workflow_marks_hours",
+    "kind": "int",
+    "bounds": [
+     1,
+     720
+    ]
+   },
+   {
+    "key": "sentinel.trend_workflow_marks_per_tick",
+    "kind": "int",
+    "bounds": [
+     1,
+     50
+    ]
+   },
+   {
+    "key": "sentinels.collab.deadline_s",
+    "kind": "int",
+    "bounds": [
+     0,
+     600
+    ]
+   },
+   {
+    "key": "sentinels.delivery.deadline_s",
+    "kind": "int",
+    "bounds": [
+     0,
+     600
+    ]
+   },
+   {
+    "key": "sentinels.security.deadline_s",
+    "kind": "int",
+    "bounds": [
+     0,
+     600
+    ]
+   },
+   {
+    "key": "sentinels.security.plan_na",
+    "kind": "bool"
+   },
+   {
+    "key": "sentinels.security.signals.runs_deleted.check_window_days",
+    "kind": "int",
+    "bounds": [
+     1,
+     90
+    ]
+   },
+   {
+    "key": "sentinels.security.signals.runs_deleted.enabled",
+    "kind": "bool"
+   },
+   {
+    "key": "sentinels.security.signals.runs_deleted.max_checks",
+    "kind": "int",
+    "bounds": [
+     1,
+     500
+    ]
+   },
+   {
+    "key": "sentinels.supply.deadline_s",
+    "kind": "int",
+    "bounds": [
+     0,
+     600
+    ]
+   },
+   {
+    "key": "sentinels.supply.ignore_uses",
+    "kind": "names"
+   },
+   {
+    "key": "sentinels.supply.incremental",
+    "kind": "bool"
+   },
+   {
+    "key": "startup.resume_max_age_hours",
+    "kind": "int",
+    "bounds": [
+     0,
+     168
+    ],
+    "default": 12
+   },
+   {
+    "key": "ui.remember_folds",
+    "kind": "bool",
+    "default": true
+   },
+   {
+    "key": "updates.systemd_helper",
+    "kind": "bool",
+    "default": false
+   },
+   {
+    "key": "webhook.clock_skew_s",
+    "kind": "int",
+    "bounds": [
+     0,
+     3600
+    ],
+    "default": 300
+   }
+  ],
+  "removed": [],
+  "changed": [
+   {
+    "key": "alerts.silences_expire_days",
+    "old": {},
+    "new": {
+     "default": 0
+    }
+   },
+   {
+    "key": "api.v1_enabled",
+    "old": {
+     "kind": "bool",
+     "default": false
+    },
+    "new": {
+     "kind": "enum",
+     "bounds": [
+      "auto",
+      "on",
+      "off"
+     ],
+     "default": "auto"
+    }
+   },
+   {
+    "key": "audit_dir",
+    "old": {},
+    "new": {
+     "default": ""
+    }
+   },
+   {
+    "key": "github_app.app_id",
+    "old": {
+     "bounds": {
+      "re": "^[0-9]{1,12}\\Z"
+     }
+    },
+    "new": {
+     "bounds": {
+      "re": "^[0-9]{0,12}\\Z"
+     }
+    }
+   },
+   {
+    "key": "network.graphql_checks",
+    "old": {
+     "default": false
+    },
+    "new": {
+     "default": true
+    }
+   },
+   {
+    "key": "signed_dir",
+    "old": {},
+    "new": {
+     "default": ""
+    }
+   },
+   {
+    "key": "workspace_root",
+    "old": {},
+    "new": {
+     "default": ""
+    }
+   }
+  ]
+ },
+ "manual": {}
+}

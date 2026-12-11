@@ -1,0 +1,342 @@
+{
+ "_author": "Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>",
+ "_license": "GPL-3.0-or-later - see LICENSE",
+ "_note": "Written and reviewed by hand: the settings that were renamed, the files that moved and the notices about a change of behaviour. make_migrations.py copies each entry into the file of its version.",
+ "1.8.2": {
+  "moved": [
+   {
+    "from": "actions_monitor.json",
+    "to": "config/actions_monitor.json"
+   },
+   {
+    "from": "actions_monitor_lite.json",
+    "to": "config/actions_monitor_lite.json"
+   },
+   {
+    "from": "targets.json",
+    "to": "config/targets.json"
+   },
+   {
+    "from": "ecosystems.json",
+    "to": "config/ecosystems.json"
+   },
+   {
+    "from": "profiles.json",
+    "to": "config/profiles.json"
+   },
+   {
+    "from": "quotas.json",
+    "to": "config/quotas.json"
+   }
+  ],
+  "notices": [
+   {
+    "id": "auth_bearer_off",
+    "level": "behavior",
+    "keys": [
+     "auth.allow_bearer"
+    ],
+    "text": {
+     "en": "Sessions of scripts and apps (the Authorization: Bearer header) are no longer accepted unless auth.allow_bearer is on.",
+     "es": "Las sesiones de scripts y apps (la cabecera Authorization: Bearer) ya no se aceptan salvo que auth.allow_bearer esté activo.",
+     "de": "Sitzungen von Skripten und Apps (der Header Authorization: Bearer) werden nur noch akzeptiert, wenn auth.allow_bearer eingeschaltet ist.",
+     "fr": "Les sessions de scripts et d'applications (l'en-tête Authorization: Bearer) ne sont plus acceptées sauf si auth.allow_bearer est activé.",
+     "it": "Le sessioni di script e app (l'intestazione Authorization: Bearer) non sono più accettate se auth.allow_bearer non è attivo.",
+     "ja": "スクリプトやアプリのセッション（Authorization: Bearer ヘッダー）は、auth.allow_bearer をオンにしない限り受け付けられなくなりました。",
+     "zh": "除非开启 auth.allow_bearer，否则不再接受脚本和应用的会话（Authorization: Bearer 头）。",
+     "pt": "As sessões de scripts e aplicações (o cabeçalho Authorization: Bearer) já não são aceites, a menos que auth.allow_bearer esteja ativo."
+    },
+    "old_value": true,
+    "new_value": false
+   }
+  ]
+ },
+ "2.0.3": {
+  "notices": [
+   {
+    "id": "screens_off",
+    "level": "behavior",
+    "keys": [
+     "screens.enabled"
+    ],
+    "text": {
+     "en": "The wall screens (/screen/...) are off by default; switch screens.enabled on in Settings to use them.",
+     "es": "Las pantallas de pared (/screen/...) están apagadas por defecto; activa screens.enabled en Ajustes para usarlas.",
+     "de": "Die Wandbildschirme (/screen/...) sind standardmäßig aus; schalte screens.enabled in den Einstellungen ein, um sie zu nutzen.",
+     "fr": "Les écrans muraux (/screen/...) sont désactivés par défaut ; activez screens.enabled dans les réglages pour les utiliser.",
+     "it": "Le schermate a parete (/screen/...) sono spente di default; attiva screens.enabled nelle impostazioni per usarle.",
+     "ja": "壁面スクリーン（/screen/...）は既定でオフです。使うには設定で screens.enabled をオンにしてください。",
+     "zh": "墙面屏幕（/screen/...）默认关闭；请在设置中开启 screens.enabled 以使用。",
+     "pt": "Os ecrãs de parede (/screen/...) estão desligados por defeito; ative screens.enabled nas definições para os usar."
+    }
+   }
+  ]
+ },
+ "2.0.5": {
+  "notices": [
+   {
+    "id": "ruleset_effective",
+    "level": "behavior",
+    "keys": [
+     "sentinel.hygiene.ruleset_mode"
+    ],
+    "text": {
+     "en": "The hygiene check now judges the rules GitHub reports as in force (ruleset_mode effective) instead of a ruleset with an exact name; it costs two more requests per repository. Set name to bring the old rule back.",
+     "es": "La comprobación de higiene ahora juzga las reglas que GitHub da como vigentes (ruleset_mode effective) en vez de un ruleset con nombre exacto; cuesta dos peticiones más por repositorio. Pon name para recuperar la regla antigua.",
+     "de": "Die Hygieneprüfung beurteilt jetzt die von GitHub gemeldeten geltenden Regeln (ruleset_mode effective) statt eines Rulesets mit exaktem Namen; das kostet zwei Anfragen mehr pro Repository. Mit name kommt die alte Regel zurück.",
+     "fr": "Le contrôle d'hygiène juge désormais les règles que GitHub signale comme en vigueur (ruleset_mode effective) au lieu d'un ruleset au nom exact ; cela coûte deux requêtes de plus par dépôt. Mettez name pour retrouver l'ancienne règle.",
+     "it": "Il controllo di igiene ora giudica le regole che GitHub segnala in vigore (ruleset_mode effective) invece di un ruleset con nome esatto; costa due richieste in più per repository. Imposta name per riavere la vecchia regola.",
+     "ja": "衛生チェックは、正確な名前のルールセットではなく、GitHub が有効と報告するルール（ruleset_mode effective）で判定するようになりました。リポジトリごとにリクエストが2回増えます。name にすると以前の規則に戻ります。",
+     "zh": "卫生检查现在按 GitHub 报告的生效规则（ruleset_mode effective）判断，而不是按名称完全匹配的规则集；每个仓库多两次请求。设为 name 可恢复旧规则。",
+     "pt": "A verificação de higiene passa a avaliar as regras que o GitHub indica como em vigor (ruleset_mode effective) em vez de um ruleset com nome exato; custa mais dois pedidos por repositório. Defina name para recuperar a regra antiga."
+    },
+    "when": {
+     "absent_or_null": "sentinel.hygiene.ruleset_mode"
+    },
+    "old_value": "name",
+    "new_value": "effective"
+   },
+   {
+    "id": "ghost_queue",
+    "level": "behavior",
+    "keys": [
+     "ci.stuck.ghost_enabled",
+     "ci.stuck.ghost_days"
+    ],
+    "text": {
+     "en": "Runs queued for 7 days or more are told apart as a ghost queue and no longer count as stuck.",
+     "es": "Las ejecuciones en cola durante 7 días o más se distinguen como cola fantasma y ya no cuentan como atascadas.",
+     "de": "Läufe, die 7 Tage oder länger in der Warteschlange stehen, gelten als Geisterwarteschlange und zählen nicht mehr als hängend.",
+     "fr": "Les exécutions en file depuis 7 jours ou plus sont distinguées comme file fantôme et ne comptent plus comme bloquées.",
+     "it": "Le esecuzioni in coda da 7 giorni o più sono distinte come coda fantasma e non contano più come bloccate.",
+     "ja": "7日以上キューに留まる実行は「幽霊キュー」として区別され、停滞には数えられなくなりました。",
+     "zh": "排队 7 天或更久的运行被识别为幽灵队列，不再算作卡住。",
+     "pt": "As execuções em fila há 7 dias ou mais são distinguidas como fila fantasma e deixam de contar como bloqueadas."
+    },
+    "old_value": false,
+    "new_value": true
+   },
+   {
+    "id": "red_ages",
+    "level": "behavior",
+    "keys": [
+     "ci.red_ages",
+     "ci.red_age_days"
+    ],
+    "text": {
+     "en": "A red nobody attends to becomes inactive after 30 days and leaves the red list.",
+     "es": "Un rojo que nadie atiende pasa a inactivo a los 30 días y sale de la lista de rojos.",
+     "de": "Ein Rot, um das sich niemand kümmert, wird nach 30 Tagen inaktiv und verlässt die Rotliste.",
+     "fr": "Un rouge dont personne ne s'occupe devient inactif après 30 jours et quitte la liste des rouges.",
+     "it": "Un rosso di cui nessuno si occupa diventa inattivo dopo 30 giorni ed esce dall'elenco dei rossi.",
+     "ja": "誰も対応しない赤は30日後に非アクティブとなり、赤の一覧から外れます。",
+     "zh": "无人处理的红色在 30 天后变为不活跃并从红色列表中移除。",
+     "pt": "Um vermelho de que ninguém cuida passa a inativo ao fim de 30 dias e sai da lista de vermelhos."
+    },
+    "old_value": false,
+    "new_value": true
+   },
+   {
+    "id": "forks_own_ci",
+    "level": "behavior",
+    "keys": [
+     "ci.forks_need_own_ci",
+     "ci.fork_own_ci_days"
+    ],
+    "text": {
+     "en": "Forks enter the hygiene, the workflow lint and the score only when they have a CI of their own (last 90 days).",
+     "es": "Los forks entran en la higiene, el lint de workflows y la puntuación solo si tienen un CI propio (últimos 90 días).",
+     "de": "Forks fließen nur dann in Hygiene, Workflow-Lint und Bewertung ein, wenn sie eine eigene CI haben (letzte 90 Tage).",
+     "fr": "Les forks n'entrent dans l'hygiène, le lint des workflows et le score que s'ils ont une CI propre (90 derniers jours).",
+     "it": "I fork entrano in igiene, lint dei workflow e punteggio solo se hanno una CI propria (ultimi 90 giorni).",
+     "ja": "フォークは、独自の CI（直近90日）がある場合にのみ、衛生・ワークフロー lint・スコアの対象になります。",
+     "zh": "只有拥有自己 CI（最近 90 天）的 fork 才会计入卫生检查、工作流 lint 和评分。",
+     "pt": "Os forks só entram na higiene, no lint de workflows e na pontuação se tiverem CI própria (últimos 90 dias)."
+    },
+    "old_value": false,
+    "new_value": true
+   }
+  ]
+ },
+ "2.0.7": {
+  "notices": [
+   {
+    "id": "disabled_apart",
+    "level": "info",
+    "keys": [
+     "ci.disabled_apart"
+    ],
+    "text": {
+     "en": "A workflow switched off by hand on GitHub is no longer a red (ci.disabled_apart, on by default).",
+     "es": "Un workflow desactivado a mano en GitHub ya no es un rojo (ci.disabled_apart, activo por defecto).",
+     "de": "Ein auf GitHub von Hand abgeschalteter Workflow ist kein Rot mehr (ci.disabled_apart, standardmäßig an).",
+     "fr": "Un workflow désactivé à la main sur GitHub n'est plus un rouge (ci.disabled_apart, activé par défaut).",
+     "it": "Un workflow disattivato a mano su GitHub non è più un rosso (ci.disabled_apart, attivo di default).",
+     "ja": "GitHub 上で手動で無効にしたワークフローは赤として扱われなくなりました（ci.disabled_apart、既定でオン）。",
+     "zh": "在 GitHub 上手动关闭的工作流不再算红色（ci.disabled_apart，默认开启）。",
+     "pt": "Um workflow desativado à mão no GitHub deixa de ser um vermelho (ci.disabled_apart, ativo por defeito)."
+    },
+    "old_value": false,
+    "new_value": true
+   }
+  ]
+ },
+ "2.0.8": {
+  "notices": [
+   {
+    "id": "webhook_secret_env",
+    "level": "warning",
+    "keys": [
+     "webhook.secret",
+     "webhook.secret_env"
+    ],
+    "text": {
+     "en": "The shared secret of the incoming webhook is no longer read from the configuration file: put it in the environment variable MONITOR_WEBHOOK_SECRET (or the name in webhook.secret_env). The value in your file is ignored and was taken out.",
+     "es": "El secreto compartido del webhook de entrada ya no se lee del fichero de configuración: ponlo en la variable de entorno MONITOR_WEBHOOK_SECRET (o el nombre de webhook.secret_env). El valor de tu fichero se ignora y se ha quitado.",
+     "de": "Das gemeinsame Geheimnis des eingehenden Webhooks wird nicht mehr aus der Konfigurationsdatei gelesen: lege es in die Umgebungsvariable MONITOR_WEBHOOK_SECRET (oder den Namen in webhook.secret_env). Der Wert in deiner Datei wird ignoriert und wurde entfernt.",
+     "fr": "Le secret partagé du webhook entrant n'est plus lu dans le fichier de configuration : mettez-le dans la variable d'environnement MONITOR_WEBHOOK_SECRET (ou le nom de webhook.secret_env). La valeur de votre fichier est ignorée et a été retirée.",
+     "it": "Il segreto condiviso del webhook in ingresso non viene più letto dal file di configurazione: mettilo nella variabile d'ambiente MONITOR_WEBHOOK_SECRET (o nel nome di webhook.secret_env). Il valore nel tuo file è ignorato ed è stato rimosso.",
+     "ja": "受信 Webhook の共有シークレットは設定ファイルから読まれなくなりました。環境変数 MONITOR_WEBHOOK_SECRET（または webhook.secret_env の名前）に設定してください。ファイル内の値は無視され、取り除かれました。",
+     "zh": "传入 Webhook 的共享密钥不再从配置文件读取：请放入环境变量 MONITOR_WEBHOOK_SECRET（或 webhook.secret_env 指定的名称）。文件中的值被忽略并已移除。",
+     "pt": "O segredo partilhado do webhook de entrada deixa de ser lido do ficheiro de configuração: coloque-o na variável de ambiente MONITOR_WEBHOOK_SECRET (ou no nome de webhook.secret_env). O valor do seu ficheiro é ignorado e foi retirado."
+    },
+    "when": {
+     "present": "webhook.secret"
+    }
+   }
+  ]
+ },
+ "2.1.0": {
+  "notices": [
+   {
+    "id": "query_access_off",
+    "level": "behavior",
+    "keys": [
+     "listen.query_access"
+    ],
+    "text": {
+     "en": "The access token no longer opens the session from the address (?access=): listen.query_access is off. Open the monitor with POST /api/access or the X-Monitor-Access header, or switch the setting on.",
+     "es": "El token de acceso ya no abre la sesión desde la dirección (?access=): listen.query_access está apagado. Abre el monitor con POST /api/access o la cabecera X-Monitor-Access, o activa el ajuste.",
+     "de": "Das Zugriffstoken öffnet die Sitzung nicht mehr über die Adresse (?access=): listen.query_access ist aus. Öffne den Monitor mit POST /api/access oder dem Header X-Monitor-Access oder schalte die Einstellung ein.",
+     "fr": "Le jeton d'accès n'ouvre plus la session depuis l'adresse (?access=) : listen.query_access est désactivé. Ouvrez le moniteur avec POST /api/access ou l'en-tête X-Monitor-Access, ou activez le réglage.",
+     "it": "Il token di accesso non apre più la sessione dall'indirizzo (?access=): listen.query_access è spento. Apri il monitor con POST /api/access o l'intestazione X-Monitor-Access, oppure attiva l'impostazione.",
+     "ja": "アクセストークンはアドレス（?access=）からセッションを開かなくなりました。listen.query_access はオフです。POST /api/access か X-Monitor-Access ヘッダーで開くか、設定をオンにしてください。",
+     "zh": "访问令牌不再通过地址（?access=）打开会话：listen.query_access 已关闭。请使用 POST /api/access 或 X-Monitor-Access 头打开监视器，或开启该设置。",
+     "pt": "O token de acesso já não abre a sessão a partir do endereço (?access=): listen.query_access está desligado. Abra o monitor com POST /api/access ou o cabeçalho X-Monitor-Access, ou ative a definição."
+    },
+    "old_value": true,
+    "new_value": false
+   }
+  ]
+ },
+ "2.1.7": {
+  "notices": [
+   {
+    "id": "score_source_ledger",
+    "level": "behavior",
+    "keys": [
+     "score.source"
+    ],
+    "text": {
+     "en": "The score, the reports, the mirror and the analytics now read every run the cycle read (score.source is ledger by default, it was recent600). Set score.source to recent600 to go back; a value you set yourself is kept.",
+     "es": "La puntuación, los informes, el espejo y la analítica leen ahora todas las ejecuciones que leyó el ciclo (score.source es ledger por defecto, antes recent600). Fija score.source en recent600 para volver; un valor que fijaste tú se conserva.",
+     "de": "Bewertung, Berichte, Spiegel und Analytik lesen jetzt jeden Lauf, den der Zyklus gelesen hat (score.source ist standardmäßig ledger, vorher recent600). Setze score.source auf recent600, um zurückzukehren; ein von dir gesetzter Wert bleibt erhalten.",
+     "fr": "Le score, les rapports, le miroir et l'analytique lisent désormais toutes les exécutions lues par le cycle (score.source vaut ledger par défaut, c'était recent600). Fixez score.source à recent600 pour revenir en arrière ; une valeur que vous avez fixée est conservée.",
+     "it": "Punteggio, rapporti, specchio e analitica leggono ora tutte le esecuzioni lette dal ciclo (score.source è ledger per impostazione predefinita, prima recent600). Imposta score.source su recent600 per tornare indietro; un valore impostato da te viene conservato.",
+     "ja": "スコア、レポート、ミラー、分析は、サイクルが読んだすべての実行を読むようになりました(score.source の既定は ledger で、以前は recent600)。戻すには score.source を recent600 にしてください。自分で設定した値はそのまま残ります。",
+     "zh": "评分、报告、镜像和分析现在读取周期读到的全部运行(score.source 默认为 ledger,之前是 recent600)。将 score.source 设为 recent600 即可恢复;您自己设置的值会保留。",
+     "pt": "A pontuação, os relatórios, o espelho e a análise leem agora todas as execuções que o ciclo leu (score.source é ledger por predefinição, antes recent600). Defina score.source como recent600 para voltar atrás; um valor que tenha definido é conservado."
+    },
+    "old_value": "recent600",
+    "new_value": "ledger"
+   }
+  ]
+ },
+ "2.1.8": {
+  "notices": [
+   {
+    "id": "chatops_names_public",
+    "level": "behavior",
+    "keys": [
+     "chatops.show_repo_names"
+    ],
+    "text": {
+     "en": "The chat receiver now names a private repository private-N by default (chatops.show_repo_names is public, it was all), like the wall screens and the kiosk. Set chatops.show_repo_names to all to bring every name back; a value you set yourself is kept.",
+     "es": "El receptor del chat nombra ahora a un repositorio privado private-N por defecto (chatops.show_repo_names es public, antes all), como las pantallas de pared y el quiosco. Fija chatops.show_repo_names en all para recuperar todos los nombres; un valor que fijaste tú se conserva.",
+     "de": "Der Chat-Empfänger nennt ein privates Repository jetzt standardmäßig private-N (chatops.show_repo_names ist public, vorher all), wie die Wandbildschirme und der Kiosk. Setze chatops.show_repo_names auf all, um alle Namen zurückzuholen; ein von dir gesetzter Wert bleibt erhalten.",
+     "fr": "Le récepteur de chat nomme désormais un dépôt privé private-N par défaut (chatops.show_repo_names vaut public, c'était all), comme les écrans muraux et le kiosque. Fixez chatops.show_repo_names à all pour retrouver tous les noms ; une valeur que vous avez fixée est conservée.",
+     "it": "Il ricevitore della chat ora chiama un repository privato private-N per impostazione predefinita (chatops.show_repo_names è public, prima all), come le schermate a parete e il chiosco. Imposta chatops.show_repo_names su all per riavere tutti i nomi; un valore impostato da te viene conservato.",
+     "ja": "チャット受信機能は、壁面画面やキオスクと同じく、既定でプライベートリポジトリを private-N と呼ぶようになりました(chatops.show_repo_names の既定は public で、以前は all)。すべての名前を戻すには chatops.show_repo_names を all にしてください。自分で設定した値はそのまま残ります。",
+     "zh": "聊天接收器现在默认把私有仓库称为 private-N(chatops.show_repo_names 默认为 public,之前是 all),与墙面屏幕和展示模式一致。将 chatops.show_repo_names 设为 all 即可恢复全部名称;您自己设置的值会保留。",
+     "pt": "O recetor do chat passa a chamar private-N a um repositório privado por predefinição (chatops.show_repo_names é public, antes all), como os ecrãs de parede e o quiosque. Defina chatops.show_repo_names como all para recuperar todos os nomes; um valor que definiu é mantido."
+    },
+    "old_value": "all",
+    "new_value": "public"
+   }
+  ]
+ },
+ "2.2.4": {
+  "notices": [
+   {
+    "id": "linter_stricter",
+    "level": "behavior",
+    "keys": [],
+    "text": {
+     "en": "Stricter verdicts of the linter: a read that failed, a rule that could not run or a file with more findings than are kept now gives unknown (exit code 2), never clear, and injection and pr_target find more. A pipeline that passed with 2.2.3 can stop.",
+     "es": "Veredictos más estrictos del linter: una lectura fallida, una regla que no pudo ejecutarse o un fichero con más hallazgos de los que se conservan dan ahora unknown (código de salida 2), nunca clear, e injection y pr_target encuentran más. Un flujo que pasaba con la 2.2.3 puede detenerse.",
+     "de": "Strengere Urteile des Linters: ein fehlgeschlagenes Lesen, eine nicht ausführbare Regel oder eine Datei mit mehr Funden als aufbewahrt werden ergibt jetzt unknown (Exit-Code 2), nie clear, und injection und pr_target finden mehr. Eine Pipeline, die mit 2.2.3 durchlief, kann anhalten.",
+     "fr": "Verdicts plus stricts du linter : une lecture échouée, une règle qui n'a pas pu s'exécuter ou un fichier avec plus de résultats que ce qui est conservé donne désormais unknown (code de sortie 2), jamais clear, et injection et pr_target en trouvent davantage. Un pipeline qui passait avec la 2.2.3 peut s'arrêter.",
+     "it": "Verdetti più severi del linter: una lettura fallita, una regola che non ha potuto essere eseguita o un file con più risultati di quelli conservati dà ora unknown (codice di uscita 2), mai clear, e injection e pr_target trovano di più. Una pipeline che passava con la 2.2.3 può fermarsi.",
+     "ja": "リンターの判定が厳しくなりました: 読み取りの失敗、実行できなかったルール、保持数を超える指摘があるファイルは clear ではなく unknown(終了コード 2)になります。injection と pr_target の検出も増えます。2.2.3 で通っていたパイプラインが止まることがあります。",
+     "zh": "检查器的判定更严格: 读取失败、无法运行的规则,或发现数超过保留上限的文件,现在给出 unknown(退出码 2),绝不是 clear;injection 和 pr_target 也能发现更多问题。在 2.2.3 下通过的流水线可能会停止。",
+     "pt": "Veredictos mais rigorosos do linter: uma leitura falhada, uma regra que não pôde ser executada ou um ficheiro com mais ocorrências do que as guardadas dá agora unknown (código de saída 2), nunca clear, e injection e pr_target encontram mais. Um pipeline que passava com a 2.2.3 pode parar."
+    }
+   },
+   {
+    "id": "linter_regex_refused",
+    "level": "behavior",
+    "keys": [],
+    "text": {
+     "en": "Some regular expressions that were accepted are now refused, those that could hang the linter: check your own rules after updating.",
+     "es": "Algunas expresiones regulares antes aceptadas ahora se rechazan, las que podían colgar el linter: revisa tus reglas propias tras actualizar.",
+     "de": "Manche bisher angenommenen regulären Ausdrücke werden jetzt abgelehnt, nämlich die, die den Linter blockieren konnten: Prüfen Sie nach dem Update Ihre eigenen Regeln.",
+     "fr": "Certaines expressions régulières acceptées auparavant sont maintenant refusées, celles qui pouvaient bloquer le linter : vérifiez vos propres règles après la mise à jour.",
+     "it": "Alcune espressioni regolari prima accettate ora sono rifiutate, quelle che potevano bloccare il linter: controlla le tue regole dopo l'aggiornamento.",
+     "ja": "これまで受け付けていた正規表現の一部は拒否されます(リンターを停止させ得るもの)。更新後に独自ルールを確認してください。",
+     "zh": "部分以前接受的正则表达式现在会被拒绝(可能使检查器卡住的那些):更新后请检查您自己的规则。",
+     "pt": "Algumas expressões regulares antes aceites são agora recusadas, as que podiam bloquear o linter: reveja as suas regras depois de atualizar."
+    }
+   },
+   {
+    "id": "backup_without_devices",
+    "level": "behavior",
+    "keys": [],
+    "text": {
+     "en": "Backups no longer carry paired devices: pair them again after a restore.",
+     "es": "Las copias de seguridad ya no llevan los dispositivos emparejados: vuelve a emparejarlos tras restaurar.",
+     "de": "Sicherungen enthalten keine gekoppelten Geräte mehr: Koppeln Sie sie nach einer Wiederherstellung neu.",
+     "fr": "Les sauvegardes ne contiennent plus les appareils appairés : appairez-les de nouveau après une restauration.",
+     "it": "Le copie di sicurezza non contengono più i dispositivi associati: associali di nuovo dopo un ripristino.",
+     "ja": "バックアップにペアリング済みの端末は含まれなくなりました: 復元後にもう一度ペアリングしてください。",
+     "zh": "备份不再包含已配对设备: 恢复后请重新配对。",
+     "pt": "As cópias de segurança já não levam os dispositivos emparelhados: volte a emparelhá-los depois de restaurar."
+    }
+   },
+   {
+    "id": "basic_defaults",
+    "level": "behavior",
+    "keys": [],
+    "text": {
+     "en": "New default values for what the configuration does not set: refresh 120 s (was 45), quiet repositories 1200 s (was 600) with 10 runs (was 5), 8 workers (was 20) and a floor of 1500 requests (was 800). What you set is kept. More names of variables that hold the credentials of other programs are refused in the *_env settings.",
+     "es": "Valores por defecto nuevos para lo que la configuración no fija: refresco 120 s (antes 45), repositorios tranquilos 1200 s (antes 600) con 10 ejecuciones (antes 5), 8 trabajadores (antes 20) y un mínimo de 1500 peticiones (antes 800). Lo que tú fijaste se conserva. Los ajustes *_env rechazan más nombres de variables con credenciales de otros programas.",
+     "de": "Neue Standardwerte für alles, was die Konfiguration nicht setzt: Aktualisierung 120 s (vorher 45), ruhige Repositorys 1200 s (vorher 600) mit 10 Läufen (vorher 5), 8 Worker (vorher 20) und eine Untergrenze von 1500 Anfragen (vorher 800). Selbst gesetzte Werte bleiben. Die *_env-Einstellungen lehnen mehr Namen von Variablen mit Zugangsdaten anderer Programme ab.",
+     "fr": "Nouvelles valeurs par défaut pour ce que la configuration ne fixe pas : actualisation 120 s (avant 45), dépôts calmes 1200 s (avant 600) avec 10 exécutions (avant 5), 8 travailleurs (avant 20) et un plancher de 1500 requêtes (avant 800). Ce que vous avez fixé est conservé. Les réglages *_env refusent davantage de noms de variables portant les identifiants d'autres programmes.",
+     "it": "Nuovi valori predefiniti per ciò che la configurazione non imposta: aggiornamento 120 s (prima 45), repository tranquilli 1200 s (prima 600) con 10 esecuzioni (prima 5), 8 lavoratori (prima 20) e un minimo di 1500 richieste (prima 800). Ciò che hai impostato resta. Le impostazioni *_env rifiutano più nomi di variabili con le credenziali di altri programmi.",
+     "ja": "設定していない項目の既定値が変わりました: 更新間隔 120 秒(以前は 45)、静かなリポジトリ 1200 秒(以前は 600)で実行 10 件(以前は 5)、ワーカー 8(以前は 20)、下限 1500 リクエスト(以前は 800)。ご自身で設定した値はそのままです。*_env 設定は、他のプログラムの認証情報を持つ変数名をより多く拒否します。",
+     "zh": "配置中未设置的项目采用新默认值: 刷新 120 秒(原 45),安静仓库 1200 秒(原 600)、10 次运行(原 5),8 个工作线程(原 20),请求下限 1500(原 800)。您设置过的值保持不变。*_env 设置会拒绝更多保存其他程序凭据的变量名。",
+     "pt": "Novos valores predefinidos para o que a configuração não define: atualização 120 s (antes 45), repositórios calmos 1200 s (antes 600) com 10 execuções (antes 5), 8 trabalhadores (antes 20) e um mínimo de 1500 pedidos (antes 800). O que definiu é mantido. As definições *_env recusam mais nomes de variáveis com credenciais de outros programas."
+    }
+   }
+  ]
+ }
+}
